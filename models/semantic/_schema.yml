@@ -1,0 +1,13 @@
+models:
+  - name: time_spine_daily
+    description: Dense UTC calendar spine at day granularity backing the MetricFlow semantic layer.
+    time_spine:
+      standard_granularity_column: date_day
+    columns:
+      - name: date_day
+        description: Calendar date at day granularity.
+        granularity: day
+        data_tests: [unique, not_null]
+      - name: month_start
+        description: First calendar date of the month.
+        data_tests: [not_null]

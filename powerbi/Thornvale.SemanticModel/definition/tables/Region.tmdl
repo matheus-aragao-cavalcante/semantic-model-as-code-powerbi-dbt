@@ -1,0 +1,44 @@
+/// Sales regions (dimension). Row-level security for the Regional Manager role is applied to this table.
+table Region
+	lineageTag: 4352430c-888a-5552-b8ef-3f24c481c117
+
+	/// Surrogate key of the region. Used by relationships and security only.
+	column 'Region Key'
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		lineageTag: f48ea833-ce5b-5484-9e23-bae61d7b29b0
+		summarizeBy: none
+		sourceColumn: region_key
+
+		annotation SummarizationSetBy = User
+
+	/// Short region code: NE, SE, MW, SW, WE.
+	column 'Region ID'
+		dataType: string
+		lineageTag: fc11f65a-ba8c-5f4c-ac51-40c0f7c6c5c3
+		summarizeBy: none
+		sourceColumn: region_id
+
+		annotation SummarizationSetBy = User
+
+	/// Region display name.
+	column 'Region Name'
+		dataType: string
+		lineageTag: 5baf0fe8-737f-5f27-a15b-03403a2dd9c3
+		summarizeBy: none
+		sourceColumn: region_name
+
+		annotation SummarizationSetBy = User
+
+	partition Region = m
+		mode: import
+		source =
+			let
+				Source = Parquet.Document(File.Contents(ExportFolder & "\dim_region.parquet")),
+				Typed = Table.TransformColumnTypes(Source, {{"region_key", Int64.Type}, {"region_id", type text}, {"region_name", type text}})
+			in
+				Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,48 @@
+/// Security mapping from sign-in (user principal name) to the regions that user manages. Hidden and unrelated; read only by the role definitions.
+table 'User Region'
+	isHidden
+	lineageTag: 8628b435-0cc2-5e21-b983-d61db45065a4
+
+	/// Surrogate key of the mapping row.
+	column 'User Region Key'
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		lineageTag: ee494d3c-9967-58dd-8b6b-dc9ca7f5797d
+		summarizeBy: none
+		sourceColumn: user_region_key
+
+		annotation SummarizationSetBy = User
+
+	/// User principal name in lower case.
+	column 'User Email'
+		dataType: string
+		isHidden
+		lineageTag: dc32ab1c-c506-5781-abed-904d66efbc4b
+		summarizeBy: none
+		sourceColumn: user_email
+
+		annotation SummarizationSetBy = User
+
+	/// Region the user manages.
+	column 'Region Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8563abe6-3548-5bc4-9e70-8868639d5f20
+		summarizeBy: none
+		sourceColumn: region_key
+
+		annotation SummarizationSetBy = User
+
+	partition 'User Region' = m
+		mode: import
+		source =
+			let
+				Source = Parquet.Document(File.Contents(ExportFolder & "\dim_user_region.parquet")),
+				Typed = Table.TransformColumnTypes(Source, {{"user_region_key", Int64.Type}, {"user_email", type text}, {"region_key", Int64.Type}})
+			in
+				Typed
+
+	annotation PBI_ResultType = Table

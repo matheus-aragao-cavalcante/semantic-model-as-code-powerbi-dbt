@@ -1,0 +1,101 @@
+/// B2B customers (dimension), one row per customer.
+table Customer
+	lineageTag: 6ff6d060-f3dc-57cb-95d2-2cf4ba0c6344
+
+	/// Surrogate key of the customer. Used by relationships only.
+	column 'Customer Key'
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		lineageTag: 6fb5f3ab-480e-5fce-969e-4c1670f3f0ba
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = User
+
+	/// Customer code, for example CUS-0001.
+	column 'Customer ID'
+		dataType: string
+		lineageTag: a7588757-0bd4-5994-942c-4c587d9e845e
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = User
+
+	/// Customer legal name (fictional).
+	column 'Customer Name'
+		dataType: string
+		lineageTag: f244294e-13e6-5b99-95e2-cfecfb70e3e5
+		summarizeBy: none
+		sourceColumn: customer_name
+
+		annotation SummarizationSetBy = User
+
+	/// Customer segment: Distributor, Food Service, Healthcare, Retail Chain, Manufacturer or Cold Storage.
+	column Segment
+		dataType: string
+		lineageTag: 5ba28bf7-4c79-51a7-980a-c527596a72fb
+		summarizeBy: none
+		sourceColumn: segment
+
+		annotation SummarizationSetBy = User
+
+	/// Region the customer is based in. Sales are cut by ship-to Region instead.
+	column 'Home Region'
+		dataType: string
+		lineageTag: 5442f16e-08c4-596b-8800-17cf7bb9e73d
+		summarizeBy: none
+		sourceColumn: home_region_name
+
+		annotation SummarizationSetBy = User
+
+	/// US state code.
+	column State
+		dataType: string
+		dataCategory: StateOrProvince
+		lineageTag: f833a50b-8f2a-5853-ae83-92f3bfc9af07
+		summarizeBy: none
+		sourceColumn: state
+
+		annotation SummarizationSetBy = User
+
+	/// Default payment terms.
+	column 'Payment Terms'
+		dataType: string
+		lineageTag: 5c6037a0-9a75-5fff-8910-407fc1e4da24
+		summarizeBy: none
+		sourceColumn: payment_terms
+
+		annotation SummarizationSetBy = User
+
+	/// Date the customer account was opened.
+	column 'Onboarded On'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 4b3caeb0-6107-5b07-a575-c41b9e264c16
+		summarizeBy: none
+		sourceColumn: onboarded_on
+
+		annotation SummarizationSetBy = User
+
+	/// Approved credit limit in US dollars.
+	column 'Credit Limit'
+		dataType: decimal
+		formatString: $#,0;-$#,0;$#,0
+		lineageTag: 6a7ab35f-20c0-5b7c-b7bb-dcefaa99b427
+		summarizeBy: none
+		sourceColumn: credit_limit_usd
+
+		annotation SummarizationSetBy = User
+
+	partition Customer = m
+		mode: import
+		source =
+			let
+				Source = Parquet.Document(File.Contents(ExportFolder & "\dim_customer.parquet")),
+				Typed = Table.TransformColumnTypes(Source, {{"customer_key", Int64.Type}, {"customer_id", type text}, {"customer_name", type text}, {"segment", type text}, {"home_region_name", type text}, {"state", type text}, {"payment_terms", type text}, {"onboarded_on", type date}, {"credit_limit_usd", Currency.Type}})
+			in
+				Typed
+
+	annotation PBI_ResultType = Table

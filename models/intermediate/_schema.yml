@@ -1,0 +1,106 @@
+models:
+  - name: int_invoice_lines_priced
+    description: 'Invoice lines in integer cents (gross, discount, invoiced, shipped cost) with the supplier valid on the invoice date.'
+    columns:
+      - name: line_id
+        description: 'Invoice line id.'
+        data_tests:
+          - unique
+          - not_null
+      - name: invoice_date
+        description: 'Invoice date.'
+        data_tests:
+          - not_null
+      - name: customer_id
+        description: 'Customer code.'
+        data_tests:
+          - not_null
+      - name: region_id
+        description: 'Region code.'
+        data_tests:
+          - not_null
+      - name: sku_id
+        description: 'SKU code.'
+        data_tests:
+          - not_null
+      - name: gross_cents
+        description: 'Quantity times unit price, cents.'
+        data_tests:
+          - not_null
+          - non_negative
+      - name: discount_cents
+        description: 'Rounded discount, cents.'
+        data_tests:
+          - not_null
+          - non_negative
+      - name: invoiced_cents
+        description: 'Gross minus discount, cents.'
+        data_tests:
+          - not_null
+          - non_negative
+      - name: supplier_name
+        description: 'Supplier valid on the invoice date.'
+        data_tests:
+          - not_null
+  - name: int_returns_by_line
+    description: 'One row per returned invoice line: credit prorated from the invoiced value, replacement and restocked cost.'
+    columns:
+      - name: line_id
+        description: 'Invoice line id.'
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('int_invoice_lines_priced')
+                field: line_id
+      - name: returned_quantity
+        description: 'Units returned.'
+        data_tests:
+          - not_null
+          - non_negative
+      - name: return_credit_cents
+        description: 'Credit in cents.'
+        data_tests:
+          - not_null
+          - non_negative
+      - name: replacement_cost_cents
+        description: 'Cost of replacement shipments, cents.'
+        data_tests:
+          - not_null
+          - non_negative
+      - name: restocked_cost_cents
+        description: 'Cost of goods returned to stock, cents.'
+        data_tests:
+          - not_null
+          - non_negative
+  - name: int_open_order_backlog
+    description: 'Open order lines with remaining quantity, backlog value, age and past-due flag.'
+    columns:
+      - name: order_line_id
+        description: 'Order line id.'
+        data_tests:
+          - unique
+          - not_null
+      - name: open_quantity
+        description: 'Ordered minus shipped.'
+        data_tests:
+          - not_null
+          - value_between:
+              arguments:
+                min_value: 1
+                max_value: 5000
+      - name: backlog_cents
+        description: 'Open quantity times unit price, cents.'
+        data_tests:
+          - not_null
+          - non_negative
+      - name: days_past_due
+        description: 'Days past promise (0 when not late).'
+        data_tests:
+          - not_null
+          - non_negative
+      - name: is_past_due
+        description: 'Promised before the as-of date.'
+        data_tests:
+          - not_null

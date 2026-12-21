@@ -1,0 +1,718 @@
+models:
+  - name: dim_region
+    description: 'Sales regions with a dense surrogate key (one row per region).'
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: region_key
+        description: 'Surrogate key, dense and deterministic.'
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - unique
+          - not_null
+      - name: region_id
+        description: 'Region code (NE, SE, MW, SW, WE).'
+        data_type: varchar
+        constraints: [{type: not_null}]
+        data_tests:
+          - unique
+          - not_null
+      - name: region_name
+        description: 'Region display name.'
+        data_type: varchar
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+  - name: dim_customer
+    description: 'B2B customer dimension (one row per customer).'
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: customer_key
+        description: 'Surrogate key.'
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: 'Customer code.'
+        data_type: varchar
+        constraints: [{type: not_null}]
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_name
+        description: 'Customer name.'
+        data_type: varchar
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+      - name: segment
+        description: 'Customer segment.'
+        data_type: varchar
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [Distributor, Food Service, Healthcare, Retail Chain, Manufacturer, Cold Storage]
+      - name: home_region_name
+        description: 'Name of the customer''s home region.'
+        data_type: varchar
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+      - name: state
+        description: 'US state code.'
+        data_type: varchar
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+      - name: payment_terms
+        description: 'Default payment terms.'
+        data_type: varchar
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+      - name: onboarded_on
+        description: 'Date the customer was onboarded.'
+        data_type: date
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+      - name: credit_limit_usd
+        description: 'Credit limit in dollars.'
+        data_type: decimal(18,2)
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - non_negative
+  - name: dim_product
+    description: 'Product dimension (one row per SKU) with the current supplier.'
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: product_key
+        description: 'Surrogate key.'
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - unique
+          - not_null
+      - name: sku_id
+        description: 'SKU code.'
+        data_type: varchar
+        constraints: [{type: not_null}]
+        data_tests:
+          - unique
+          - not_null
+      - name: sku_name
+        description: 'SKU display name.'
+        data_type: varchar
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+      - name: product_family
+        description: 'Product family.'
+        data_type: varchar
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [Cold-Chain Packaging, Corrugated Boxes, Stretch & Shrink Film, Janitorial Supplies, Pallets & Crating, Labels & Tape]
+      - name: unit_of_measure
+        description: 'Selling unit.'
+        data_type: varchar
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+      - name: list_price_usd
+        description: 'List price in dollars.'
+        data_type: decimal(18,2)
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - non_negative
+      - name: standard_cost_usd
+        description: 'Standard unit cost in dollars.'
+        data_type: decimal(18,2)
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - non_negative
+      - name: current_supplier_name
+        description: 'Supplier in force at the reporting end date.'
+        data_type: varchar
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+  - name: dim_date
+    description: 'Contiguous calendar from 2024-01-01 to 2027-12-31 for time intelligence (one row per day).'
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: date_key
+        description: 'Date as yyyymmdd.'
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - unique
+          - not_null
+      - name: date_day
+        description: 'Calendar date.'
+        data_type: date
+        constraints: [{type: not_null}]
+        data_tests:
+          - unique
+          - not_null
+      - name: year_number
+        description: 'Calendar year.'
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+      - name: quarter_number
+        description: 'Calendar quarter, 1 to 4.'
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - value_between:
+              arguments:
+                min_value: 1
+                max_value: 4
+      - name: quarter_label
+        description: 'Year and quarter, for example 2026 Q4.'
+        data_type: varchar
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+      - name: month_number
+        description: 'Calendar month, 1 to 12.'
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - value_between:
+              arguments:
+                min_value: 1
+                max_value: 12
+      - name: month_name
+        description: 'Three-letter month name.'
+        data_type: varchar
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+      - name: month_start
+        description: 'First day of the month.'
+        data_type: date
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+      - name: year_month
+        description: 'Year and month, yyyy-mm.'
+        data_type: varchar
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+      - name: month_index
+        description: 'Months since December 2023; sequential, used for rolling windows.'
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+      - name: weekday_number
+        description: 'ISO weekday, 1 = Monday.'
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+      - name: is_latest_month
+        description: 'True for the month of the reporting end date.'
+        data_type: boolean
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+  - name: dim_user_region
+    description: 'Security mapping: which sign-in may see which region (feeds the Regional Manager role).'
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: user_region_key
+        description: 'Surrogate key.'
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - unique
+          - not_null
+      - name: user_email
+        description: 'User principal name, lower case.'
+        data_type: varchar
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+      - name: region_key
+        description: 'Region the user manages.'
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_region')
+                field: region_key
+  - name: fct_sales
+    description: 'Invoice-line fact. Gross, discount, returns, net, cost and margin per line; returns are attributed to the originating invoice line.'
+    config:
+      contract:
+        enforced: true
+    semantic_model:
+      enabled: true
+      name: sales
+    agg_time_dimension: invoice_date
+    columns:
+      - name: line_id
+        description: 'Invoice line id.'
+        data_type: varchar
+        constraints: [{type: not_null}]
+        entity: {type: primary, name: sales_line}
+        data_tests:
+          - unique
+          - not_null
+      - name: invoice_id
+        description: 'Invoice number.'
+        data_type: varchar
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+      - name: invoice_date
+        description: 'Invoice date.'
+        data_type: date
+        constraints: [{type: not_null}]
+        granularity: day
+        dimension: {type: time}
+        data_tests:
+          - not_null
+      - name: invoice_date_key
+        description: 'Foreign key to dim_date.'
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: customer_key
+        description: 'Foreign key to dim_customer.'
+        data_type: integer
+        constraints: [{type: not_null}]
+        entity: {type: foreign, name: customer}
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
+      - name: product_key
+        description: 'Foreign key to dim_product.'
+        data_type: integer
+        constraints: [{type: not_null}]
+        entity: {type: foreign, name: product}
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_key
+      - name: region_key
+        description: 'Foreign key to dim_region (ship-to region).'
+        data_type: integer
+        constraints: [{type: not_null}]
+        entity: {type: foreign, name: region}
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_region')
+                field: region_key
+      - name: supplier_name
+        description: 'Supplier valid on the invoice date.'
+        data_type: varchar
+        constraints: [{type: not_null}]
+        dimension: {type: categorical}
+        data_tests:
+          - not_null
+      - name: quantity
+        description: 'Units invoiced.'
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+      - name: returned_quantity
+        description: 'Units returned against the line.'
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - non_negative
+      - name: replacement_quantity
+        description: 'Units re-shipped free of charge.'
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - non_negative
+      - name: has_return
+        description: 'True when the line has at least one return.'
+        data_type: boolean
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+      - name: unit_price_usd
+        description: 'Unit price in dollars.'
+        data_type: decimal(18,2)
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - non_negative
+      - name: gross_amount
+        description: 'Quantity times unit price.'
+        data_type: decimal(18,2)
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - non_negative
+      - name: discount_amount
+        description: 'Discount granted.'
+        data_type: decimal(18,2)
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - non_negative
+      - name: invoiced_amount
+        description: 'Gross minus discount.'
+        data_type: decimal(18,2)
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - non_negative
+      - name: return_amount
+        description: 'Credit issued for returned units.'
+        data_type: decimal(18,2)
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - non_negative
+      - name: net_amount
+        description: 'Invoiced minus returns.'
+        data_type: decimal(18,2)
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+      - name: cost_amount
+        description: 'Shipped cost plus replacement shipments minus restocked goods.'
+        data_type: decimal(18,2)
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+      - name: replacement_cost_amount
+        description: 'Cost of free replacement shipments (included in cost_amount).'
+        data_type: decimal(18,2)
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - non_negative
+      - name: gross_margin_amount
+        description: 'Net minus cost.'
+        data_type: decimal(18,2)
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+    metrics:
+      - name: gross_sales
+        label: 'Gross Sales'
+        description: 'Quantity times list price before discounts.'
+        type: simple
+        agg: sum
+        expr: 'gross_amount'
+      - name: discounts
+        label: 'Discounts'
+        description: 'Discounts granted.'
+        type: simple
+        agg: sum
+        expr: 'discount_amount'
+      - name: invoiced_sales
+        label: 'Invoiced Sales'
+        description: 'Gross sales minus discounts.'
+        type: simple
+        agg: sum
+        expr: 'invoiced_amount'
+      - name: returns
+        label: 'Returns'
+        description: 'Credit issued for returned goods.'
+        type: simple
+        agg: sum
+        expr: 'return_amount'
+      - name: net_sales
+        label: 'Net Sales'
+        description: 'Invoiced sales minus returns.'
+        type: simple
+        agg: sum
+        expr: 'net_amount'
+      - name: cost_of_goods
+        label: 'Cost of Goods'
+        description: 'Shipped cost plus replacement shipments minus restocked goods.'
+        type: simple
+        agg: sum
+        expr: 'cost_amount'
+      - name: gross_margin_amount
+        label: 'Gross Margin'
+        description: 'Net sales minus cost of goods.'
+        type: simple
+        agg: sum
+        expr: 'gross_margin_amount'
+      - name: units_shipped
+        label: 'Units Shipped'
+        description: 'Units invoiced.'
+        type: simple
+        agg: sum
+        expr: 'quantity'
+  - name: fct_orders_open
+    description: 'Open sales-order lines (backlog) as of the reporting end date.'
+    config:
+      contract:
+        enforced: true
+    semantic_model:
+      enabled: true
+      name: open_orders
+    columns:
+      - name: order_line_id
+        description: 'Order line id.'
+        data_type: varchar
+        constraints: [{type: not_null}]
+        entity: {type: primary, name: order_line}
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: 'Order id.'
+        data_type: varchar
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+      - name: order_date_key
+        description: 'Foreign key to dim_date (order date).'
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: promised_date_key
+        description: 'Foreign key to dim_date (promised date).'
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: customer_key
+        description: 'Foreign key to dim_customer.'
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
+      - name: product_key
+        description: 'Foreign key to dim_product.'
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_key
+      - name: region_key
+        description: 'Foreign key to dim_region.'
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_region')
+                field: region_key
+      - name: order_status
+        description: 'open, partial or on_hold.'
+        data_type: varchar
+        constraints: [{type: not_null}]
+        dimension: {type: categorical}
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [open, partial, on_hold]
+      - name: ordered_quantity
+        description: 'Units ordered.'
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+      - name: shipped_quantity
+        description: 'Units already shipped.'
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - non_negative
+      - name: open_quantity
+        description: 'Ordered minus shipped.'
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+      - name: backlog_amount
+        description: 'Open quantity times unit price.'
+        data_type: decimal(18,2)
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - non_negative
+      - name: days_open
+        description: 'Days since the order date.'
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - non_negative
+      - name: days_past_due
+        description: 'Days past the promised date (0 when on time).'
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - non_negative
+      - name: is_past_due
+        description: 'Promised date before the reporting end date.'
+        data_type: boolean
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+    metrics:
+      - name: backlog_value
+        label: 'Backlog Value'
+        description: 'Value of open quantity at order price.'
+        type: simple
+        agg: sum
+        expr: 'backlog_amount'
+      - name: backlog_units
+        label: 'Backlog Units'
+        description: 'Open units.'
+        type: simple
+        agg: sum
+        expr: 'open_quantity'
+  - name: mart_customer_monthly
+    description: 'Customer x region x month rollup with new and reactivated customer flags.'
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: customer_key
+        description: 'Foreign key to dim_customer.'
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
+      - name: region_key
+        description: 'Foreign key to dim_region.'
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_region')
+                field: region_key
+      - name: month_start
+        description: 'First day of the month.'
+        data_type: date
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+      - name: month_start_key
+        description: 'Foreign key to dim_date for the first day of the month.'
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: invoices
+        description: 'Distinct invoices in the month.'
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+      - name: units
+        description: 'Units invoiced.'
+        data_type: integer
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+      - name: net_amount
+        description: 'Net sales.'
+        data_type: decimal(18,2)
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+      - name: return_amount
+        description: 'Returns credited.'
+        data_type: decimal(18,2)
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+          - non_negative
+      - name: gross_margin_amount
+        description: 'Gross margin.'
+        data_type: decimal(18,2)
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+      - name: is_first_purchase_month
+        description: 'First month with a purchase for a customer onboarded inside the reporting window.'
+        data_type: boolean
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+      - name: is_reactivation
+        description: 'Purchase after a gap of at least reactivation_gap_months months.'
+        data_type: boolean
+        constraints: [{type: not_null}]
+        data_tests:
+          - not_null
+      - name: months_since_prior_purchase
+        description: 'Months since the previous purchase month (null on the first).'
+        data_type: integer

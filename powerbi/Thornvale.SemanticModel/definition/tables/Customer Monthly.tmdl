@@ -1,0 +1,156 @@
+/// Customer x region x month rollup with new and reactivated customer flags.
+table 'Customer Monthly'
+	lineageTag: 4bc7f7bd-d2f3-5211-abe4-19af2607bafa
+
+	/// Customers buying for the first time in the period.
+	measure 'New Customers' = CALCULATE(DISTINCTCOUNT('Customer Monthly'[Customer Key]), 'Customer Monthly'[Is First Purchase Month] = TRUE())
+		formatString: #,0
+		displayFolder: Customers
+		lineageTag: 18ccefaf-1de1-5533-92df-ee22dcfe3c99
+
+	/// Customers buying again after a gap of at least four months.
+	measure 'Reactivated Customers' = CALCULATE(DISTINCTCOUNT('Customer Monthly'[Customer Key]), 'Customer Monthly'[Is Reactivation] = TRUE())
+		formatString: #,0
+		displayFolder: Customers
+		lineageTag: dae4e3ab-2e73-52cc-94f7-f5790fb5b720
+
+	/// Foreign key to Customer.
+	column 'Customer Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3296132a-5f40-5d36-9a22-027d5e55f283
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = User
+
+	/// Foreign key to Region.
+	column 'Region Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b81db8e6-3fcc-5b2b-83ab-7126c3d2fe3a
+		summarizeBy: none
+		sourceColumn: region_key
+
+		annotation SummarizationSetBy = User
+
+	/// First day of the month.
+	column 'Month Start'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: e4e9f847-a704-546a-afb1-20b8f68a1c39
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = User
+
+	/// Foreign key to Date for the first day of the month.
+	column 'Month Start Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 60882fa9-6d38-5f92-bf21-00e6a0c25575
+		summarizeBy: none
+		sourceColumn: month_start_key
+
+		annotation SummarizationSetBy = User
+
+	/// Distinct invoices in the month.
+	column Invoices
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 31b23c3e-b0bb-5340-84b8-8ef60aa91f80
+		summarizeBy: none
+		sourceColumn: invoices
+
+		annotation SummarizationSetBy = User
+
+	/// Units invoiced in the month.
+	column Units
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 38b4df84-c308-58a7-9544-f7d43e397b33
+		summarizeBy: none
+		sourceColumn: units
+
+		annotation SummarizationSetBy = User
+
+	/// Net sales in the month.
+	column 'Net Amount'
+		dataType: decimal
+		isHidden
+		formatString: $#,0;-$#,0;$#,0
+		lineageTag: 0faae795-9fb5-5b86-bc4a-c8941249bf32
+		summarizeBy: none
+		sourceColumn: net_amount
+
+		annotation SummarizationSetBy = User
+
+	/// Returns credited in the month.
+	column 'Return Amount'
+		dataType: decimal
+		isHidden
+		formatString: $#,0;-$#,0;$#,0
+		lineageTag: da877a11-f6c3-5811-ace6-e94500f34ac9
+		summarizeBy: none
+		sourceColumn: return_amount
+
+		annotation SummarizationSetBy = User
+
+	/// Gross margin in the month.
+	column 'Gross Margin Amount'
+		dataType: decimal
+		isHidden
+		formatString: $#,0;-$#,0;$#,0
+		lineageTag: 19a949a4-78e9-56d0-ba28-48d1a2016f23
+		summarizeBy: none
+		sourceColumn: gross_margin_amount
+
+		annotation SummarizationSetBy = User
+
+	/// First month with a purchase for a customer onboarded inside the reporting window.
+	column 'Is First Purchase Month'
+		dataType: boolean
+		formatString: "Yes";"Yes";"No"
+		lineageTag: ef7fab6c-3788-5ebd-982e-d99d03c95a74
+		summarizeBy: none
+		sourceColumn: is_first_purchase_month
+
+		annotation SummarizationSetBy = User
+
+	/// Purchase after a gap of at least four months.
+	column 'Is Reactivation'
+		dataType: boolean
+		formatString: "Yes";"Yes";"No"
+		lineageTag: 33ede311-69d6-58d5-8a99-3f29e591ce93
+		summarizeBy: none
+		sourceColumn: is_reactivation
+
+		annotation SummarizationSetBy = User
+
+	/// Months since the previous purchase month; blank on the first.
+	column 'Months Since Prior Purchase'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8249dd2f-8263-5cf1-8722-53e3bd4fec19
+		summarizeBy: none
+		sourceColumn: months_since_prior_purchase
+
+		annotation SummarizationSetBy = User
+
+	partition 'Customer Monthly' = m
+		mode: import
+		source =
+			let
+				Source = Parquet.Document(File.Contents(ExportFolder & "\mart_customer_monthly.parquet")),
+				Typed = Table.TransformColumnTypes(Source, {{"customer_key", Int64.Type}, {"region_key", Int64.Type}, {"month_start", type date}, {"month_start_key", Int64.Type}, {"invoices", Int64.Type}, {"units", Int64.Type}, {"net_amount", Currency.Type}, {"return_amount", Currency.Type}, {"gross_margin_amount", Currency.Type}, {"is_first_purchase_month", type logical}, {"is_reactivation", type logical}, {"months_since_prior_purchase", Int64.Type}})
+			in
+				Typed
+
+	annotation PBI_ResultType = Table

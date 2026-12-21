@@ -1,0 +1,59 @@
+/// Calculation group that applies time intelligence to any explicit measure through SELECTEDMEASURE().
+table 'Time Intelligence'
+	lineageTag: a847d3c5-b006-5213-826b-251013565b4e
+
+	calculationGroup
+		precedence: 20
+
+		/// The selected measure with no time shift.
+		calculationItem Current = SELECTEDMEASURE()
+			ordinal: 0
+
+		/// Quarter to date.
+		calculationItem QTD = CALCULATE(SELECTEDMEASURE(), DATESQTD('Date'[Date]))
+			ordinal: 1
+
+		/// Year to date.
+		calculationItem YTD = CALCULATE(SELECTEDMEASURE(), DATESYTD('Date'[Date]))
+			ordinal: 2
+
+		/// Same period last year.
+		calculationItem PY = CALCULATE(SELECTEDMEASURE(), SAMEPERIODLASTYEAR('Date'[Date]))
+			ordinal: 3
+
+		/// Absolute change against the same period last year.
+		calculationItem 'YoY Change' = SELECTEDMEASURE() - CALCULATE(SELECTEDMEASURE(), 'Time Intelligence'[Time Calculation] = "PY")
+			ordinal: 4
+
+		/// Relative change against the same period last year.
+		calculationItem 'YoY %' =
+				DIVIDE(
+					CALCULATE(SELECTEDMEASURE(), 'Time Intelligence'[Time Calculation] = "YoY Change"),
+					CALCULATE(SELECTEDMEASURE(), 'Time Intelligence'[Time Calculation] = "PY")
+				)
+			formatStringDefinition = "0.0%;-0.0%;0.0%"
+			ordinal: 5
+
+	/// Pick one item per visual: Current, QTD, YTD, PY, YoY Change or YoY %.
+	column 'Time Calculation'
+		dataType: string
+		lineageTag: 0cb0793d-3b09-5286-9b5f-b3180ceb90e1
+		summarizeBy: none
+		sourceColumn: Name
+		sortByColumn: Ordinal
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Sort order of the calculation items.
+	column Ordinal
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 53b94f13-4a77-53b9-8479-bfa2cbcf5252
+		summarizeBy: none
+		sourceColumn: Ordinal
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Time Intelligence' = calculationGroup
+		mode: import

@@ -1,0 +1,214 @@
+/// Open sales-order lines (backlog) at the end of the reporting period.
+table 'Open Orders'
+	lineageTag: 31a0597f-0ab9-571b-8854-75e46508f970
+
+	/// Value of open order quantity at order price.
+	measure 'Backlog Value' = SUM('Open Orders'[Backlog Amount])
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Backlog
+		lineageTag: 949190ca-79a9-59f4-b77e-6c198a3ae870
+
+	/// Units ordered and not yet shipped.
+	measure 'Backlog Units' = SUM('Open Orders'[Open Quantity])
+		formatString: #,0
+		displayFolder: Backlog
+		lineageTag: b5a97c10-569d-5040-a3f0-fa7d6916fc3f
+
+	/// Open sales-order lines.
+	measure 'Open Order Lines' = COUNTROWS('Open Orders')
+		formatString: #,0
+		displayFolder: Backlog
+		lineageTag: 2e3a1d9a-2119-5290-84f0-b35958710129
+
+	/// Backlog whose promised date has already passed.
+	measure 'Past Due Backlog Value' = CALCULATE([Backlog Value], 'Open Orders'[Is Past Due] = TRUE())
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Backlog
+		lineageTag: a52441d3-ad42-5646-bccd-8832138fef4a
+
+	/// Share of backlog value that is past due.
+	measure 'Past Due Share' = DIVIDE([Past Due Backlog Value], [Backlog Value])
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: Backlog
+		lineageTag: 04b53509-c387-5a75-a677-26f738611213
+
+	/// Backlog value placed on the Date table by promised ship date (activates the inactive relationship).
+	measure 'Backlog Due by Promised Date' = CALCULATE([Backlog Value], USERELATIONSHIP('Open Orders'[Promised Date Key], 'Date'[Date Key]))
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Backlog
+		lineageTag: 7a8a33d4-e645-5ba5-af0e-5e9f3668c61a
+
+	/// Age in days of the oldest open order in the current filter context.
+	measure 'Oldest Open Order Age' = MAX('Open Orders'[Days Open])
+		formatString: #,0
+		displayFolder: Backlog
+		lineageTag: a61d4759-716f-5e83-bd8b-750363cd9c70
+
+	/// Open sales-order line identifier (grain of the table).
+	column 'Order Line ID'
+		dataType: string
+		lineageTag: b205dbf1-a39c-509d-ae50-b6dfb9ad481b
+		summarizeBy: none
+		sourceColumn: order_line_id
+
+		annotation SummarizationSetBy = User
+
+	/// Sales order number.
+	column 'Order ID'
+		dataType: string
+		lineageTag: 4887260e-9f39-57fc-8fc3-4b7527dc7e96
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = User
+
+	/// Foreign key to Date (order date).
+	column 'Order Date Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b395b08a-e495-522c-9dcf-920e076580ce
+		summarizeBy: none
+		sourceColumn: order_date_key
+
+		annotation SummarizationSetBy = User
+
+	/// Foreign key to Date (promised ship date); inactive relationship.
+	column 'Promised Date Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1b39ee49-70d9-5189-b4ec-2bae53e622b5
+		summarizeBy: none
+		sourceColumn: promised_date_key
+
+		annotation SummarizationSetBy = User
+
+	/// Foreign key to Customer.
+	column 'Customer Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 53c002ce-2090-5a80-9cff-4c07e4a17581
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = User
+
+	/// Foreign key to Product.
+	column 'Product Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 74632b64-bfed-5516-afe2-13fcea37ed4c
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = User
+
+	/// Foreign key to Region.
+	column 'Region Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1342a215-c01a-5c7c-afcb-1a6b58db956b
+		summarizeBy: none
+		sourceColumn: region_key
+
+		annotation SummarizationSetBy = User
+
+	/// open, partial or on_hold.
+	column 'Order Status'
+		dataType: string
+		lineageTag: 100ef0ac-28f8-516b-8de9-6f8867a5d7fa
+		summarizeBy: none
+		sourceColumn: order_status
+
+		annotation SummarizationSetBy = User
+
+	/// Units ordered.
+	column 'Ordered Quantity'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 9f679699-20ee-53cf-890a-d3fa9140ab88
+		summarizeBy: none
+		sourceColumn: ordered_quantity
+
+		annotation SummarizationSetBy = User
+
+	/// Units already shipped.
+	column 'Shipped Quantity'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 280698b0-8e0b-5dd6-bfcb-636fe112e24c
+		summarizeBy: none
+		sourceColumn: shipped_quantity
+
+		annotation SummarizationSetBy = User
+
+	/// Ordered minus shipped. Use the Backlog Units measure.
+	column 'Open Quantity'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 869ad4b5-a880-5938-98e7-42395bbd60da
+		summarizeBy: none
+		sourceColumn: open_quantity
+
+		annotation SummarizationSetBy = User
+
+	/// Open quantity times order price. Use the Backlog Value measure.
+	column 'Backlog Amount'
+		dataType: decimal
+		isHidden
+		formatString: $#,0;-$#,0;$#,0
+		lineageTag: d64a98fd-7e82-5ca2-b058-9c1e6ccba80a
+		summarizeBy: none
+		sourceColumn: backlog_amount
+
+		annotation SummarizationSetBy = User
+
+	/// Days since the order date at the end of the reporting period.
+	column 'Days Open'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: e978ccf9-1c07-59ca-be81-c5df2df811b5
+		summarizeBy: none
+		sourceColumn: days_open
+
+		annotation SummarizationSetBy = User
+
+	/// Days past the promised date (0 when on time).
+	column 'Days Past Due'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 5202b55a-5c80-54b3-8d99-483aeb53a9a5
+		summarizeBy: none
+		sourceColumn: days_past_due
+
+		annotation SummarizationSetBy = User
+
+	/// True when the promised date is before the end of the reporting period.
+	column 'Is Past Due'
+		dataType: boolean
+		formatString: "Yes";"Yes";"No"
+		lineageTag: 64e70262-8337-5f37-a158-e2b6668f0ba0
+		summarizeBy: none
+		sourceColumn: is_past_due
+
+		annotation SummarizationSetBy = User
+
+	partition 'Open Orders' = m
+		mode: import
+		source =
+			let
+				Source = Parquet.Document(File.Contents(ExportFolder & "\fct_orders_open.parquet")),
+				Typed = Table.TransformColumnTypes(Source, {{"order_line_id", type text}, {"order_id", type text}, {"order_date_key", Int64.Type}, {"promised_date_key", Int64.Type}, {"customer_key", Int64.Type}, {"product_key", Int64.Type}, {"region_key", Int64.Type}, {"order_status", type text}, {"ordered_quantity", Int64.Type}, {"shipped_quantity", Int64.Type}, {"open_quantity", Int64.Type}, {"backlog_amount", Currency.Type}, {"days_open", Int64.Type}, {"days_past_due", Int64.Type}, {"is_past_due", type logical}})
+			in
+				Typed
+
+	annotation PBI_ResultType = Table

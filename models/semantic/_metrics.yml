@@ -1,0 +1,19 @@
+metrics:
+  - name: margin_pct
+    label: Gross Margin %
+    description: Gross margin divided by net sales (ratio of sums).
+    type: ratio
+    numerator: gross_margin_amount
+    denominator: net_sales
+  - name: return_rate
+    label: Return Rate
+    description: Returns divided by invoiced sales (ratio of sums).
+    type: ratio
+    numerator: returns
+    denominator: invoiced_sales
+  - name: discount_rate
+    label: Discount Rate
+    description: Discounts divided by gross sales (ratio of sums).
+    type: ratio
+    numerator: discounts
+    denominator: gross_sales

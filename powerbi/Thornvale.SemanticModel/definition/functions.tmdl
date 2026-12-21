@@ -1,0 +1,5 @@
+/// Percentage-point difference between two ratios, for example gross margin % now versus before.
+function 'Thornvale.PointChange' =
+		(valueNow : NUMERIC, valuePrior : NUMERIC) =>
+			(valueNow - valuePrior) * 100
+	lineageTag: 702b449d-db93-5d16-b02b-077c1ec6f367

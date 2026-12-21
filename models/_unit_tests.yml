@@ -1,0 +1,122 @@
+unit_tests:
+  - name: pricing_rounds_discount_half_up_and_picks_supplier_as_of_invoice_date
+    description: >-
+      3 units at 1999 cents with a 7.5% discount gives 5997 gross and 449.775 discount,
+      which rounds to 450 cents. A Cold-Chain SKU invoiced on 2026-08-31 still has the old
+      supplier; the same SKU invoiced on 2026-09-01 (the first day of the new window) has
+      the new one.
+    model: int_invoice_lines_priced
+    given:
+      - input: ref('stg_thornvale__invoice_lines')
+        rows:
+          - {line_id: L1, invoice_id: I1, sku_id: SKU-CC-001, quantity: 3, unit_price_cents: 1999, discount_bps: 750}
+          - {line_id: L2, invoice_id: I2, sku_id: SKU-CC-001, quantity: 1, unit_price_cents: 1000, discount_bps: 0}
+          - {line_id: L3, invoice_id: I3, sku_id: SKU-CC-001, quantity: 1, unit_price_cents: 1000, discount_bps: 0}
+      - input: ref('stg_thornvale__invoices')
+        rows:
+          - {invoice_id: I1, customer_id: CUS-1, region_id: SW, invoice_date: '2026-09-10'}
+          - {invoice_id: I2, customer_id: CUS-1, region_id: SW, invoice_date: '2026-08-31'}
+          - {invoice_id: I3, customer_id: CUS-1, region_id: SW, invoice_date: '2026-09-01'}
+      - input: ref('stg_thornvale__products')
+        rows:
+          - {sku_id: SKU-CC-001, standard_cost_cents: 1300}
+      - input: ref('stg_thornvale__supplier_assignments')
+        rows:
+          - {sku_id: SKU-CC-001, supplier_name: Northfrost Insulation Co., valid_from: '2023-01-01', valid_to: '2026-09-01'}
+          - {sku_id: SKU-CC-001, supplier_name: Glacierline Materials, valid_from: '2026-09-01', valid_to: '9999-12-31'}
+    expect:
+      rows:
+        - {line_id: L1, gross_cents: 5997, discount_cents: 450, invoiced_cents: 5547, shipped_cost_cents: 3900, supplier_name: Glacierline Materials}
+        - {line_id: L2, gross_cents: 1000, discount_cents: 0, invoiced_cents: 1000, shipped_cost_cents: 1300, supplier_name: Northfrost Insulation Co.}
+        - {line_id: L3, gross_cents: 1000, discount_cents: 0, invoiced_cents: 1000, shipped_cost_cents: 1300, supplier_name: Glacierline Materials}
+
+  - name: return_credit_is_prorated_from_the_invoiced_value
+    description: >-
+      A line invoiced at 1001 cents for 3 units with 1 unit returned is credited
+      round(1001 / 3) = 334 cents. Two return events on another line are summed, and
+      only the restockable event counts toward restocked cost.
+    model: int_returns_by_line
+    given:
+      - input: ref('stg_thornvale__returns')
+        rows:
+          - {return_id: R1, line_id: L1, returned_quantity: 1, replacement_quantity: 1, is_restockable: false}
+          - {return_id: R2, line_id: L2, returned_quantity: 2, replacement_quantity: 2, is_restockable: false}
+          - {return_id: R3, line_id: L2, returned_quantity: 1, replacement_quantity: 0, is_restockable: true}
+      - input: ref('int_invoice_lines_priced')
+        rows:
+          - {line_id: L1, quantity: 3, invoiced_cents: 1001, standard_cost_cents: 200}
+          - {line_id: L2, quantity: 10, invoiced_cents: 5000, standard_cost_cents: 300}
+    expect:
+      rows:
+        - {line_id: L1, returned_quantity: 1, return_credit_cents: 334, replacement_cost_cents: 200, restocked_cost_cents: 0, return_events: 1}
+        - {line_id: L2, returned_quantity: 3, return_credit_cents: 1500, replacement_cost_cents: 600, restocked_cost_cents: 300, return_events: 2}
+
+  - name: margin_charges_replacements_and_credits_restocked_goods
+    description: >-
+      Line A: 10000 cents invoiced, 6000 shipped cost, a 2500 credit and 1500 of
+      replacement shipped, so cost is 7500 and margin 0. Line B: the returned goods go back
+      to stock (1500 restocked), so cost falls to 4500 and margin is 3500 on 8500 net.
+    model: fct_sales
+    given:
+      - input: ref('int_invoice_lines_priced')
+        rows:
+          - {line_id: A, invoice_id: I1, invoice_date: '2026-10-05', customer_id: CUS-1, region_id: SW, sku_id: SKU-CC-001, supplier_name: Glacierline Materials, quantity: 4, unit_price_cents: 2500, gross_cents: 10000, discount_cents: 0, invoiced_cents: 10000, shipped_cost_cents: 6000}
+          - {line_id: B, invoice_id: I2, invoice_date: '2026-10-06', customer_id: CUS-1, region_id: SW, sku_id: SKU-CC-001, supplier_name: Glacierline Materials, quantity: 4, unit_price_cents: 2500, gross_cents: 10000, discount_cents: 0, invoiced_cents: 10000, shipped_cost_cents: 6000}
+      - input: ref('int_returns_by_line')
+        rows:
+          - {line_id: A, returned_quantity: 1, replacement_quantity: 1, return_events: 1, return_credit_cents: 2500, replacement_cost_cents: 1500, restocked_cost_cents: 0}
+          - {line_id: B, returned_quantity: 1, replacement_quantity: 0, return_events: 1, return_credit_cents: 1500, replacement_cost_cents: 0, restocked_cost_cents: 1500}
+      - input: ref('dim_customer')
+        rows:
+          - {customer_id: CUS-1, customer_key: 1}
+      - input: ref('dim_product')
+        rows:
+          - {sku_id: SKU-CC-001, product_key: 7}
+      - input: ref('dim_region')
+        rows:
+          - {region_id: SW, region_key: 4}
+    expect:
+      rows:
+        - {line_id: A, invoice_date_key: 20261005, customer_key: 1, product_key: 7, region_key: 4, return_amount: 25.00, net_amount: 75.00, cost_amount: 75.00, replacement_cost_amount: 15.00, gross_margin_amount: 0.00, has_return: true}
+        - {line_id: B, invoice_date_key: 20261006, customer_key: 1, product_key: 7, region_key: 4, return_amount: 15.00, net_amount: 85.00, cost_amount: 45.00, replacement_cost_amount: 0.00, gross_margin_amount: 40.00, has_return: true}
+
+  - name: customer_flags_first_purchase_and_reactivation_gap
+    description: >-
+      Customer 1 is onboarded inside the reporting window and buys in Jan, Feb and Jul 2026:
+      Jan is the first purchase month, Feb follows after 1 month, and Jul returns after a gap
+      of 5 months, which is at least the 4-month reactivation threshold. Customer 2 was
+      onboarded long before the window, so appearing in March is not a first purchase.
+    model: mart_customer_monthly
+    given:
+      - input: ref('fct_sales')
+        rows:
+          - {invoice_id: I1, customer_key: 1, region_key: 1, invoice_date: '2026-01-15', quantity: 2, net_amount: 100.00, return_amount: 0.00, gross_margin_amount: 30.00}
+          - {invoice_id: I2, customer_key: 1, region_key: 1, invoice_date: '2026-02-03', quantity: 1, net_amount: 50.00, return_amount: 0.00, gross_margin_amount: 15.00}
+          - {invoice_id: I3, customer_key: 1, region_key: 1, invoice_date: '2026-07-20', quantity: 4, net_amount: 200.00, return_amount: 10.00, gross_margin_amount: 60.00}
+          - {invoice_id: I4, customer_key: 2, region_key: 2, invoice_date: '2026-03-02', quantity: 1, net_amount: 40.00, return_amount: 0.00, gross_margin_amount: 12.00}
+      - input: ref('dim_customer')
+        rows:
+          - {customer_key: 1, onboarded_on: '2026-01-10'}
+          - {customer_key: 2, onboarded_on: '2021-05-01'}
+    expect:
+      rows:
+        - {customer_key: 1, month_start: '2026-01-01', month_start_key: 20260101, is_first_purchase_month: true, is_reactivation: false, months_since_prior_purchase: null, return_amount: 0.00}
+        - {customer_key: 1, month_start: '2026-02-01', month_start_key: 20260201, is_first_purchase_month: false, is_reactivation: false, months_since_prior_purchase: 1, return_amount: 0.00}
+        - {customer_key: 1, month_start: '2026-07-01', month_start_key: 20260701, is_first_purchase_month: false, is_reactivation: true, months_since_prior_purchase: 5, return_amount: 10.00}
+        - {customer_key: 2, month_start: '2026-03-01', month_start_key: 20260301, is_first_purchase_month: false, is_reactivation: false, months_since_prior_purchase: null, return_amount: 0.00}
+
+  - name: backlog_past_due_boundary_and_fully_shipped_lines
+    description: >-
+      The as-of date is 2026-11-30. A line promised on the as-of date is not past due; one
+      promised the day before is 1 day past due; a fully shipped line leaves the backlog.
+    model: int_open_order_backlog
+    given:
+      - input: ref('stg_thornvale__open_orders')
+        rows:
+          - {order_line_id: O1, order_id: S1, customer_id: CUS-1, region_id: SW, sku_id: SKU-CB-001, order_date: '2026-11-20', promised_date: '2026-11-30', ordered_quantity: 10, shipped_quantity: 0, unit_price_cents: 500, order_status: open}
+          - {order_line_id: O2, order_id: S2, customer_id: CUS-1, region_id: SW, sku_id: SKU-CB-001, order_date: '2026-11-10', promised_date: '2026-11-29', ordered_quantity: 10, shipped_quantity: 4, unit_price_cents: 500, order_status: partial}
+          - {order_line_id: O3, order_id: S3, customer_id: CUS-1, region_id: SW, sku_id: SKU-CB-001, order_date: '2026-11-01', promised_date: '2026-11-15', ordered_quantity: 10, shipped_quantity: 10, unit_price_cents: 500, order_status: partial}
+    expect:
+      rows:
+        - {order_line_id: O1, open_quantity: 10, backlog_cents: 5000, days_open: 10, days_past_due: 0, is_past_due: false}
+        - {order_line_id: O2, open_quantity: 6, backlog_cents: 3000, days_open: 20, days_past_due: 1, is_past_due: true}

@@ -1,0 +1,8 @@
+thornvale_supply:
+  target: duckdb
+  outputs:
+    duckdb:
+      type: duckdb
+      path: "{{ env_var('DUCKDB_PATH', 'thornvale.duckdb') }}"
+      schema: main
+      threads: 4

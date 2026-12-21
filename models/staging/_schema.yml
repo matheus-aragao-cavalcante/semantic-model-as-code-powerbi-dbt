@@ -1,0 +1,316 @@
+models:
+  - name: stg_thornvale__regions
+    description: 'Sales regions (5).'
+    columns:
+      - name: region_id
+        description: 'Region code.'
+        data_tests:
+          - unique
+          - not_null
+      - name: region_name
+        description: 'Region display name.'
+        data_tests:
+          - not_null
+  - name: stg_thornvale__customers
+    description: 'B2B customers with typed onboarding date and credit limit in cents.'
+    columns:
+      - name: customer_id
+        description: 'Customer code.'
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_name
+        description: 'Customer name.'
+        data_tests:
+          - not_null
+      - name: segment
+        description: 'Customer segment.'
+        data_tests:
+          - not_null
+      - name: home_region_id
+        description: 'Home region code.'
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_thornvale__regions')
+                field: region_id
+      - name: state
+        description: 'US state code.'
+        data_tests:
+          - not_null
+      - name: payment_terms
+        description: 'Default payment terms.'
+        data_tests:
+          - not_null
+      - name: onboarded_on
+        description: 'Onboarding date.'
+        data_tests:
+          - not_null
+      - name: credit_limit_cents
+        description: 'Credit limit in cents.'
+        data_tests:
+          - not_null
+          - non_negative
+      - name: updated_at
+        description: 'Change timestamp used by the snapshot.'
+        data_tests:
+          - not_null
+  - name: stg_thornvale__products
+    description: 'Product catalogue with list price and standard cost in cents.'
+    columns:
+      - name: sku_id
+        description: 'SKU code.'
+        data_tests:
+          - unique
+          - not_null
+      - name: sku_name
+        description: 'SKU display name.'
+        data_tests:
+          - not_null
+      - name: product_family
+        description: 'One of six product families.'
+        data_tests:
+          - not_null
+      - name: unit_of_measure
+        description: 'Selling unit.'
+        data_tests:
+          - not_null
+      - name: list_price_cents
+        description: 'List price in cents.'
+        data_tests:
+          - not_null
+          - non_negative
+      - name: standard_cost_cents
+        description: 'Standard unit cost in cents.'
+        data_tests:
+          - not_null
+          - non_negative
+  - name: stg_thornvale__supplier_assignments
+    description: 'Supplier in force per SKU with a half-open validity window [valid_from, valid_to).'
+    columns:
+      - name: sku_id
+        description: 'SKU code.'
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_thornvale__products')
+                field: sku_id
+      - name: supplier_id
+        description: 'Supplier code.'
+        data_tests:
+          - not_null
+      - name: supplier_name
+        description: 'Supplier name.'
+        data_tests:
+          - not_null
+      - name: valid_from
+        description: 'First invoice date the supplier applies to.'
+        data_tests:
+          - not_null
+      - name: valid_to
+        description: 'Exclusive end date (9999-12-31 when current).'
+        data_tests:
+          - not_null
+  - name: stg_thornvale__invoices
+    description: 'Invoice headers.'
+    columns:
+      - name: invoice_id
+        description: 'Invoice number.'
+        data_tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: 'Customer code.'
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_thornvale__customers')
+                field: customer_id
+      - name: region_id
+        description: 'Ship-to region code.'
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_thornvale__regions')
+                field: region_id
+      - name: invoice_date
+        description: 'Invoice date.'
+        data_tests:
+          - not_null
+      - name: payment_terms
+        description: 'Terms on the invoice.'
+        data_tests:
+          - not_null
+  - name: stg_thornvale__invoice_lines
+    description: 'Invoice lines with price in cents and discount in basis points.'
+    columns:
+      - name: line_id
+        description: 'Invoice line id.'
+        data_tests:
+          - unique
+          - not_null
+      - name: invoice_id
+        description: 'Parent invoice.'
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_thornvale__invoices')
+                field: invoice_id
+      - name: sku_id
+        description: 'SKU code.'
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_thornvale__products')
+                field: sku_id
+      - name: quantity
+        description: 'Units invoiced.'
+        data_tests:
+          - not_null
+          - value_between:
+              arguments:
+                min_value: 1
+                max_value: 5000
+      - name: unit_price_cents
+        description: 'Unit price in cents.'
+        data_tests:
+          - not_null
+          - non_negative
+      - name: discount_bps
+        description: 'Discount in basis points (100 = 1%).'
+        data_tests:
+          - not_null
+          - value_between:
+              arguments:
+                min_value: 0
+                max_value: 2500
+  - name: stg_thornvale__returns
+    description: 'Return events against invoice lines.'
+    columns:
+      - name: return_id
+        description: 'Return id.'
+        data_tests:
+          - unique
+          - not_null
+      - name: line_id
+        description: 'Invoice line returned.'
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_thornvale__invoice_lines')
+                field: line_id
+      - name: return_date
+        description: 'Date the return was booked.'
+        data_tests:
+          - not_null
+      - name: returned_quantity
+        description: 'Units returned.'
+        data_tests:
+          - not_null
+          - value_between:
+              arguments:
+                min_value: 1
+                max_value: 5000
+      - name: replacement_quantity
+        description: 'Units re-shipped free of charge.'
+        data_tests:
+          - not_null
+          - non_negative
+      - name: reason_code
+        description: 'Return reason.'
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [temperature_excursion, quality_defect, damaged_in_transit, wrong_item, customer_changed_order]
+      - name: is_restockable
+        description: 'True when returned goods go back to stock.'
+        data_tests:
+          - not_null
+  - name: stg_thornvale__open_orders
+    description: 'Open sales-order lines as of the reporting end date.'
+    columns:
+      - name: order_line_id
+        description: 'Order line id.'
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        description: 'Order id.'
+        data_tests:
+          - not_null
+      - name: customer_id
+        description: 'Customer code.'
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_thornvale__customers')
+                field: customer_id
+      - name: region_id
+        description: 'Region code.'
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_thornvale__regions')
+                field: region_id
+      - name: sku_id
+        description: 'SKU code.'
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_thornvale__products')
+                field: sku_id
+      - name: order_date
+        description: 'Order date.'
+        data_tests:
+          - not_null
+      - name: promised_date
+        description: 'Promised ship date.'
+        data_tests:
+          - not_null
+      - name: ordered_quantity
+        description: 'Units ordered.'
+        data_tests:
+          - not_null
+      - name: shipped_quantity
+        description: 'Units already shipped.'
+        data_tests:
+          - not_null
+          - non_negative
+      - name: unit_price_cents
+        description: 'Unit price in cents.'
+        data_tests:
+          - not_null
+          - non_negative
+      - name: order_status
+        description: 'Order status.'
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [open, partial, on_hold]
+  - name: stg_thornvale__user_region_map
+    description: 'Which sign-in belongs to which region (feeds the row-level-security role).'
+    columns:
+      - name: user_email
+        description: 'User principal name, lower case.'
+        data_tests:
+          - not_null
+      - name: region_id
+        description: 'Region the user manages.'
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_thornvale__regions')
+                field: region_id

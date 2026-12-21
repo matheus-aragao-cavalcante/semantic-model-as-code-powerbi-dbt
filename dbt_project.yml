@@ -1,0 +1,114 @@
+name: thornvale_supply
+version: "1.0.0"
+config-version: 2
+profile: thornvale_supply
+require-dbt-version: [">=1.11.0", "<1.13.0"]
+
+flags:
+  require_generic_test_arguments_property: true
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+  - "logs"
+
+vars:
+  reporting_start_date: "2024-12-01"
+  reporting_end_date: "2026-11-30"
+  calendar_start_date: "2024-01-01"
+  calendar_end_date: "2027-12-31"
+  reactivation_gap_months: 4
+
+seeds:
+  thornvale_supply:
+    +schema: raw
+    +quote_columns: false
+    regions:
+      +column_types:
+        region_id: varchar
+        region_name: varchar
+    customers:
+      +column_types:
+        customer_id: varchar
+        customer_name: varchar
+        segment: varchar
+        home_region_id: varchar
+        state: varchar
+        payment_terms: varchar
+        onboarded_at: varchar
+        credit_limit_cents: bigint
+    products:
+      +column_types:
+        sku_id: varchar
+        sku_name: varchar
+        product_family: varchar
+        unit_of_measure: varchar
+        list_price_cents: bigint
+        standard_cost_cents: bigint
+    supplier_assignments:
+      +column_types:
+        sku_id: varchar
+        supplier_id: varchar
+        supplier_name: varchar
+        valid_from: varchar
+    invoices:
+      +column_types:
+        invoice_id: varchar
+        customer_id: varchar
+        region_id: varchar
+        invoice_date: varchar
+        payment_terms: varchar
+    invoice_lines:
+      +column_types:
+        line_id: varchar
+        invoice_id: varchar
+        sku_id: varchar
+        quantity: integer
+        unit_price_cents: bigint
+        discount_bps: integer
+    returns:
+      +column_types:
+        return_id: varchar
+        line_id: varchar
+        return_date: varchar
+        returned_quantity: integer
+        replacement_quantity: integer
+        reason_code: varchar
+        restockable: varchar
+    open_orders:
+      +column_types:
+        order_line_id: varchar
+        order_id: varchar
+        customer_id: varchar
+        region_id: varchar
+        sku_id: varchar
+        order_date: varchar
+        promised_date: varchar
+        ordered_quantity: integer
+        shipped_quantity: integer
+        unit_price_cents: bigint
+        order_status: varchar
+    user_region_map:
+      +column_types:
+        user_email: varchar
+        region_id: varchar
+
+models:
+  thornvale_supply:
+    staging:
+      +materialized: view
+      +schema: staging
+    intermediate:
+      +materialized: view
+      +schema: intermediate
+    marts:
+      +materialized: table
+    semantic:
+      +materialized: table

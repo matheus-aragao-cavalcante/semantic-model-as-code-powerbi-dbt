@@ -1,0 +1,91 @@
+/// Product catalogue (dimension), one row per SKU.
+table Product
+	lineageTag: 218d65c2-d3f1-54ac-ac1b-c887d2e37ea3
+
+	/// Surrogate key of the SKU. Used by relationships only.
+	column 'Product Key'
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		lineageTag: ae6488c7-f001-59a4-9778-8c16fa977e9e
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = User
+
+	/// Stock keeping unit code.
+	column 'SKU ID'
+		dataType: string
+		lineageTag: 918d9dae-badd-512b-9634-4b28482fbf2d
+		summarizeBy: none
+		sourceColumn: sku_id
+
+		annotation SummarizationSetBy = User
+
+	/// SKU display name.
+	column 'SKU Name'
+		dataType: string
+		lineageTag: 71f50c34-c217-5825-ae86-1d1f10e9605e
+		summarizeBy: none
+		sourceColumn: sku_name
+
+		annotation SummarizationSetBy = User
+
+	/// One of six product families, for example Cold-Chain Packaging.
+	column 'Product Family'
+		dataType: string
+		lineageTag: 4d67f58a-e226-5e51-8488-f7ce1e2c91fe
+		summarizeBy: none
+		sourceColumn: product_family
+
+		annotation SummarizationSetBy = User
+
+	/// Selling unit: case, bundle, roll, pallet or carton.
+	column 'Unit of Measure'
+		dataType: string
+		lineageTag: c3cdb871-3716-560b-b91b-9b0e16839ea2
+		summarizeBy: none
+		sourceColumn: unit_of_measure
+
+		annotation SummarizationSetBy = User
+
+	/// List price per unit in US dollars.
+	column 'List Price'
+		dataType: decimal
+		formatString: $#,0.00
+		lineageTag: 84f21cc9-2cb5-5dc9-b62e-8e6070047fed
+		summarizeBy: none
+		sourceColumn: list_price_usd
+
+		annotation SummarizationSetBy = User
+
+	/// Standard cost per unit in US dollars.
+	column 'Standard Cost'
+		dataType: decimal
+		formatString: $#,0.00
+		lineageTag: 66932820-7142-59eb-89a5-287ee4de5ff3
+		summarizeBy: none
+		sourceColumn: standard_cost_usd
+
+		annotation SummarizationSetBy = User
+
+	/// Supplier in force at the end of the reporting period. Sales rows keep the supplier valid on their invoice date.
+	column 'Current Supplier'
+		dataType: string
+		lineageTag: 66b2582e-ad2b-59cc-8dcc-b3d8ca2cdf42
+		summarizeBy: none
+		sourceColumn: current_supplier_name
+
+		annotation SummarizationSetBy = User
+
+	partition Product = m
+		mode: import
+		source =
+			let
+				Source = Parquet.Document(File.Contents(ExportFolder & "\dim_product.parquet")),
+				Typed = Table.TransformColumnTypes(Source, {{"product_key", Int64.Type}, {"sku_id", type text}, {"sku_name", type text}, {"product_family", type text}, {"unit_of_measure", type text}, {"list_price_usd", Currency.Type}, {"standard_cost_usd", Currency.Type}, {"current_supplier_name", type text}})
+			in
+				Typed
+
+	annotation PBI_ResultType = Table

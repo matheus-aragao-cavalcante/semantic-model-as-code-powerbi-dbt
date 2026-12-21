@@ -1,0 +1,370 @@
+/// Invoice-line fact (one row per invoice line). Returns are attributed to the originating invoice line.
+table Sales
+	lineageTag: 5016f521-50c3-5544-9676-2d015cb21636
+
+	/// Quantity times list price before discounts and returns.
+	measure 'Gross Sales' = SUM(Sales[Gross Amount])
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Sales
+		lineageTag: 7e5c3c4b-effe-55a7-9c94-a2ca18741d32
+
+	/// Discounts granted on invoice lines.
+	measure Discounts = SUM(Sales[Discount Amount])
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Sales
+		lineageTag: e215f0f6-9fbd-5154-af9a-5e79901b80ac
+
+	/// Gross sales minus discounts, before returns.
+	measure 'Invoiced Sales' = SUM(Sales[Invoiced Amount])
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Sales
+		lineageTag: a9064dd9-f117-5cca-988f-609da66218d7
+
+	/// Credit issued for returned goods, attributed to the originating invoice date.
+	measure Returns = SUM(Sales[Return Amount])
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Sales
+		lineageTag: e12da484-7175-53d2-9422-16f8ac59611a
+
+	/// Invoiced sales minus returns. The headline revenue measure.
+	measure 'Net Sales' = SUM(Sales[Net Amount])
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Sales
+		lineageTag: 27b2f76b-6665-57f9-a283-e8fd634b72f0
+
+	/// Units invoiced.
+	measure 'Units Shipped' = SUM(Sales[Quantity])
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: 102a9f41-eb97-5c42-b74f-c421d54917d0
+
+	/// Distinct invoices in the current filter context.
+	measure Invoices = DISTINCTCOUNT(Sales[Invoice ID])
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: c38f0a9c-2aba-5dd9-b9ee-5bbe272087b8
+
+	/// Customers with at least one invoice line in the current filter context.
+	measure 'Active Customers' = DISTINCTCOUNT(Sales[Customer Key])
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: ba354079-cc8e-55ba-97a6-8e33ed7a7a95
+
+	/// Net sales per invoice.
+	measure 'Average Invoice Value' = DIVIDE([Net Sales], [Invoices])
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Sales
+		lineageTag: 6b73d003-43de-541f-845e-c4bce7d584cc
+
+	/// Share of net sales across all regions, products and customers for the same period.
+	measure 'Net Sales Share' = DIVIDE([Net Sales], CALCULATE([Net Sales], REMOVEFILTERS(Region), REMOVEFILTERS(Product), REMOVEFILTERS(Customer)))
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: Sales
+		lineageTag: d21b5be2-e04a-5f31-b938-2baf20b95807
+
+	/// Shipped cost plus replacement shipments minus goods returned to stock.
+	measure 'Cost of Goods' = SUM(Sales[Cost Amount])
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Margin
+		lineageTag: a171febf-7a94-500a-b4c2-0b37e52b7db1
+
+	/// Cost of free replacement shipments after returns. Already included in Cost of Goods.
+	measure 'Replacement Cost' = SUM(Sales[Replacement Cost Amount])
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Margin
+		lineageTag: 9b8f6abc-7cd2-51f0-94ce-9b5d1a917c17
+
+	/// Net sales minus cost of goods.
+	measure 'Gross Margin' = SUM(Sales[Gross Margin Amount])
+		formatString: $#,0;-$#,0;$#,0
+		displayFolder: Margin
+		lineageTag: d1f850e3-2a9c-5b0b-a5cf-399d06f43702
+
+	/// Gross margin divided by net sales (ratio of sums, never an average of ratios).
+	measure 'Gross Margin %' = DIVIDE([Gross Margin], [Net Sales])
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: Margin
+		lineageTag: 4d6c135f-f45a-56ff-978c-8ff64d1ed192
+
+	/// Gross margin % over the three months ending in the selected month.
+	measure 'Gross Margin % Last 3M' =
+			VAR m = MAX('Date'[Month Index])
+			RETURN
+				CALCULATE([Gross Margin %], REMOVEFILTERS('Date'), 'Date'[Month Index] > m - 3, 'Date'[Month Index] <= m)
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: Margin
+		lineageTag: d43f2d35-4394-5296-b03d-3330f4ee60bc
+
+	/// Gross margin % over the three months before the last three.
+	measure 'Gross Margin % Prior 3M' =
+			VAR m = MAX('Date'[Month Index])
+			RETURN
+				CALCULATE([Gross Margin %], REMOVEFILTERS('Date'), 'Date'[Month Index] > m - 6, 'Date'[Month Index] <= m - 3)
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: Margin
+		lineageTag: 3ce77e8c-db8b-5820-996a-d90021ad8640
+
+	/// Percentage-point change of gross margin % between the last 3 months and the 3 before them. Selected on November 2026 it is the story number.
+	measure 'Gross Margin Change vs Prior 3M (pp)' = Thornvale.PointChange([Gross Margin % Last 3M], [Gross Margin % Prior 3M])
+		formatString: "+0.0 ""pp"";-0.0 ""pp"";0.0 ""pp"""
+		displayFolder: Margin
+		lineageTag: 8456eb18-4af3-5963-9d8d-5f92a7912943
+
+	/// Returns divided by invoiced sales (ratio of sums).
+	measure 'Return Rate' = DIVIDE([Returns], [Invoiced Sales])
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: Returns
+		lineageTag: aa297288-e237-5ac8-92ff-ba5097a31331
+
+	/// Return rate restricted to the Cold-Chain Packaging family, whatever else is selected.
+	measure 'Return Rate Cold-Chain' = CALCULATE([Return Rate], Product[Product Family] = "Cold-Chain Packaging")
+		formatString: #,0.0%;-#,0.0%;#,0.0%
+		displayFolder: Returns
+		lineageTag: b3003f14-6e8f-5b84-a241-4b7ebb039ce5
+
+	/// Units returned against invoice lines.
+	measure 'Units Returned' = SUM(Sales[Returned Quantity])
+		formatString: #,0
+		displayFolder: Returns
+		lineageTag: abc83193-c788-576b-82a1-c8f7f664071e
+
+	/// Invoice lines with at least one return.
+	measure 'Lines With Returns' = CALCULATE(COUNTROWS(Sales), Sales[Has Return] = TRUE())
+		formatString: #,0
+		displayFolder: Returns
+		lineageTag: 1981fcba-1b22-5992-986d-5c08f5606043
+
+	/// Invoice line identifier (grain of the table).
+	column 'Line ID'
+		dataType: string
+		lineageTag: 8b7b79fe-105f-5bb1-a6a5-de1b57cb4770
+		summarizeBy: none
+		sourceColumn: line_id
+
+		annotation SummarizationSetBy = User
+
+	/// Invoice number.
+	column 'Invoice ID'
+		dataType: string
+		lineageTag: 3d9b15ee-3f8c-5ae2-aba2-ef94faf5e3de
+		summarizeBy: none
+		sourceColumn: invoice_id
+
+		annotation SummarizationSetBy = User
+
+	/// Invoice date. Filter by the Date table instead.
+	column 'Invoice Date'
+		dataType: dateTime
+		isHidden
+		formatString: yyyy-mm-dd
+		lineageTag: e6fa024b-4b8b-54b7-ab45-2abfeb0cf672
+		summarizeBy: none
+		sourceColumn: invoice_date
+
+		annotation SummarizationSetBy = User
+
+	/// Foreign key to Date.
+	column 'Invoice Date Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: eab7cbc1-a663-5eba-ad22-02572b8dbf53
+		summarizeBy: none
+		sourceColumn: invoice_date_key
+
+		annotation SummarizationSetBy = User
+
+	/// Foreign key to Customer.
+	column 'Customer Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: eb4d5d4d-44f5-5e9c-8f21-9552af7c8c32
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = User
+
+	/// Foreign key to Product.
+	column 'Product Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2a00f9fe-11db-5572-a1c3-58c90278bea8
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = User
+
+	/// Foreign key to Region (ship-to region).
+	column 'Region Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0ad694c2-5b6f-50cd-bf6f-f8247153cfd4
+		summarizeBy: none
+		sourceColumn: region_key
+
+		annotation SummarizationSetBy = User
+
+	/// Supplier valid on the invoice date (changes for Cold-Chain Packaging on 2026-09-01).
+	column Supplier
+		dataType: string
+		lineageTag: ca651580-5dca-53c6-9f3d-ad6f108bae8b
+		summarizeBy: none
+		sourceColumn: supplier_name
+
+		annotation SummarizationSetBy = User
+
+	/// True when the line has at least one return.
+	column 'Has Return'
+		dataType: boolean
+		formatString: "Yes";"Yes";"No"
+		lineageTag: 599e4f1e-2d70-5e12-83ad-4e79ae349d14
+		summarizeBy: none
+		sourceColumn: has_return
+
+		annotation SummarizationSetBy = User
+
+	/// Units invoiced. Use the Units Shipped measure.
+	column Quantity
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: e756b1b3-a459-5c0f-8f98-1b4660683ffb
+		summarizeBy: none
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = User
+
+	/// Units returned. Use the Units Returned measure.
+	column 'Returned Quantity'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: 7def5dc8-7bb0-5318-8165-83a4990da8d1
+		summarizeBy: none
+		sourceColumn: returned_quantity
+
+		annotation SummarizationSetBy = User
+
+	/// Units re-shipped free of charge after a return.
+	column 'Replacement Quantity'
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: bf0d4d49-3915-5195-aa8f-e3e477dec879
+		summarizeBy: none
+		sourceColumn: replacement_quantity
+
+		annotation SummarizationSetBy = User
+
+	/// Unit price in dollars.
+	column 'Unit Price'
+		dataType: decimal
+		isHidden
+		formatString: $#,0.00
+		lineageTag: a12b9a5b-ae30-57a9-b058-3561dc5dd837
+		summarizeBy: none
+		sourceColumn: unit_price_usd
+
+		annotation SummarizationSetBy = User
+
+	/// Quantity times unit price. Use the Gross Sales measure.
+	column 'Gross Amount'
+		dataType: decimal
+		isHidden
+		formatString: $#,0;-$#,0;$#,0
+		lineageTag: b4b13ef2-9dba-5ba9-98ff-e72e15ba1470
+		summarizeBy: none
+		sourceColumn: gross_amount
+
+		annotation SummarizationSetBy = User
+
+	/// Discount granted. Use the Discounts measure.
+	column 'Discount Amount'
+		dataType: decimal
+		isHidden
+		formatString: $#,0;-$#,0;$#,0
+		lineageTag: f195b8b3-729a-5287-8019-4a3229f0cab3
+		summarizeBy: none
+		sourceColumn: discount_amount
+
+		annotation SummarizationSetBy = User
+
+	/// Gross minus discount. Use the Invoiced Sales measure.
+	column 'Invoiced Amount'
+		dataType: decimal
+		isHidden
+		formatString: $#,0;-$#,0;$#,0
+		lineageTag: 71ed76c4-bcdd-5ef0-8551-4d65dda5d6ad
+		summarizeBy: none
+		sourceColumn: invoiced_amount
+
+		annotation SummarizationSetBy = User
+
+	/// Credit issued for returned units. Use the Returns measure.
+	column 'Return Amount'
+		dataType: decimal
+		isHidden
+		formatString: $#,0;-$#,0;$#,0
+		lineageTag: 1ccf4859-bf62-577b-9a0d-9e1204ea8db7
+		summarizeBy: none
+		sourceColumn: return_amount
+
+		annotation SummarizationSetBy = User
+
+	/// Invoiced minus returns. Use the Net Sales measure.
+	column 'Net Amount'
+		dataType: decimal
+		isHidden
+		formatString: $#,0;-$#,0;$#,0
+		lineageTag: 33e92210-3c48-5122-bc8c-ac8f45aa8770
+		summarizeBy: none
+		sourceColumn: net_amount
+
+		annotation SummarizationSetBy = User
+
+	/// Shipped cost plus replacement shipments minus restocked goods.
+	column 'Cost Amount'
+		dataType: decimal
+		isHidden
+		formatString: $#,0;-$#,0;$#,0
+		lineageTag: 1d449096-f15b-5206-a172-49d4c199e8b2
+		summarizeBy: none
+		sourceColumn: cost_amount
+
+		annotation SummarizationSetBy = User
+
+	/// Cost of free replacement shipments.
+	column 'Replacement Cost Amount'
+		dataType: decimal
+		isHidden
+		formatString: $#,0;-$#,0;$#,0
+		lineageTag: af3c2006-b199-5d7d-9de9-9c09373b9817
+		summarizeBy: none
+		sourceColumn: replacement_cost_amount
+
+		annotation SummarizationSetBy = User
+
+	/// Net minus cost. Use the Gross Margin measure.
+	column 'Gross Margin Amount'
+		dataType: decimal
+		isHidden
+		formatString: $#,0;-$#,0;$#,0
+		lineageTag: b3202d3c-5174-51a8-9e0d-4840ff4b3409
+		summarizeBy: none
+		sourceColumn: gross_margin_amount
+
+		annotation SummarizationSetBy = User
+
+	partition Sales = m
+		mode: import
+		source =
+			let
+				Source = Parquet.Document(File.Contents(ExportFolder & "\fct_sales.parquet")),
+				Typed = Table.TransformColumnTypes(Source, {{"line_id", type text}, {"invoice_id", type text}, {"invoice_date", type date}, {"invoice_date_key", Int64.Type}, {"customer_key", Int64.Type}, {"product_key", Int64.Type}, {"region_key", Int64.Type}, {"supplier_name", type text}, {"has_return", type logical}, {"quantity", Int64.Type}, {"returned_quantity", Int64.Type}, {"replacement_quantity", Int64.Type}, {"unit_price_usd", Currency.Type}, {"gross_amount", Currency.Type}, {"discount_amount", Currency.Type}, {"invoiced_amount", Currency.Type}, {"return_amount", Currency.Type}, {"net_amount", Currency.Type}, {"cost_amount", Currency.Type}, {"replacement_cost_amount", Currency.Type}, {"gross_margin_amount", Currency.Type}})
+			in
+				Typed
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,48 @@
+relationship ed7483c2-9e76-540e-ab93-90afd8bf50bf
+	fromColumn: Sales.'Invoice Date Key'
+	toColumn: Date.'Date Key'
+
+relationship 5650ec81-4804-566d-aeb0-7d990ddf8d0b
+	fromColumn: Sales.'Customer Key'
+	toColumn: Customer.'Customer Key'
+
+relationship d8bfe3eb-40aa-53da-9d1b-c96f9acc93b3
+	fromColumn: Sales.'Product Key'
+	toColumn: Product.'Product Key'
+
+relationship 2fd53b9c-4a56-5fcb-9c62-3e26242cc6cf
+	fromColumn: Sales.'Region Key'
+	toColumn: Region.'Region Key'
+
+relationship ac9fc200-5091-58d7-9c26-ef1b1d539467
+	fromColumn: 'Open Orders'.'Order Date Key'
+	toColumn: Date.'Date Key'
+
+relationship 9ec9004b-fa91-5172-ae0e-601e07c9e788
+	isActive: false
+	fromColumn: 'Open Orders'.'Promised Date Key'
+	toColumn: Date.'Date Key'
+
+relationship 69323263-423a-5939-a138-6ae27e8e17b9
+	fromColumn: 'Open Orders'.'Customer Key'
+	toColumn: Customer.'Customer Key'
+
+relationship e1c6a105-2ed5-524d-8d8a-efc5900ee6ba
+	fromColumn: 'Open Orders'.'Product Key'
+	toColumn: Product.'Product Key'
+
+relationship a3b6fb2e-299f-5e08-9a68-7b8e61410d31
+	fromColumn: 'Open Orders'.'Region Key'
+	toColumn: Region.'Region Key'
+
+relationship 076485f8-a177-5f5f-8df1-a5947cc7868b
+	fromColumn: 'Customer Monthly'.'Month Start Key'
+	toColumn: Date.'Date Key'
+
+relationship a1c6a00b-9c94-543e-beb0-b013ee1da2b9
+	fromColumn: 'Customer Monthly'.'Customer Key'
+	toColumn: Customer.'Customer Key'
+
+relationship c87ac796-c08b-5814-9611-c166fee924db
+	fromColumn: 'Customer Monthly'.'Region Key'
+	toColumn: Region.'Region Key'

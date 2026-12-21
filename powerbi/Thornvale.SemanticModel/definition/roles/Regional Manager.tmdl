@@ -1,0 +1,7 @@
+/// Row-level security for regional sales managers. Each sign-in sees only the regions mapped to it in the User Region table.
+role 'Regional Manager'
+	modelPermission: read
+
+	tablePermission Region = 'Region'[Region Key] IN CALCULATETABLE(VALUES('User Region'[Region Key]), LOWER('User Region'[User Email]) = LOWER(USERPRINCIPALNAME()))
+
+	tablePermission 'User Region' = LOWER('User Region'[User Email]) = LOWER(USERPRINCIPALNAME())

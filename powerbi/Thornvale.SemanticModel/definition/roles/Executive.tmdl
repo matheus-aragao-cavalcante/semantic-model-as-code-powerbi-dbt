@@ -1,0 +1,3 @@
+/// All regions, no row filter. Assign to leadership and finance.
+role Executive
+	modelPermission: read

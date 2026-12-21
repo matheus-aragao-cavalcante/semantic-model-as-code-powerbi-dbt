@@ -1,0 +1,160 @@
+/// Contiguous calendar table (2024-2027) marked as the model date table. Required by the Time Intelligence calculation group.
+table Date
+	dataCategory: Time
+	lineageTag: f5597c1a-4174-5e80-a5c1-b21903e7970f
+
+	/// Date as yyyymmdd. Used by relationships only.
+	column 'Date Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 75880a87-c70a-596f-9395-b0e31acc6c18
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = User
+
+	/// Calendar date. The model date table is marked on this column.
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: c25a8a79-ea18-5e97-b9e3-27779507ab1e
+		summarizeBy: none
+		sourceColumn: date_day
+
+		annotation SummarizationSetBy = User
+
+	/// Calendar year.
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 2415d80c-ff17-5524-9cd8-abccc7d60b39
+		summarizeBy: none
+		sourceColumn: year_number
+
+		annotation SummarizationSetBy = User
+
+	/// Calendar quarter number, 1 to 4. Sorts the Quarter column.
+	column 'Quarter Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ee67afb1-159d-5aa2-8005-a07d1cff89f2
+		summarizeBy: none
+		sourceColumn: quarter_number
+
+		annotation SummarizationSetBy = User
+
+	/// Year and quarter, for example 2026 Q4.
+	column Quarter
+		dataType: string
+		lineageTag: bd611195-a592-50b1-8ca6-7bdb12a1696b
+		summarizeBy: none
+		sourceColumn: quarter_label
+		sortByColumn: 'Quarter Number'
+
+		annotation SummarizationSetBy = User
+
+	/// Calendar month number, 1 to 12. Sorts Month Name.
+	column 'Month Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8efcba0c-1ee2-51c6-b7d2-37258510a421
+		summarizeBy: none
+		sourceColumn: month_number
+
+		annotation SummarizationSetBy = User
+
+	/// Three-letter month name.
+	column 'Month Name'
+		dataType: string
+		lineageTag: 8b0786e2-5a15-56da-bb69-639c100f0835
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: 'Month Number'
+
+		annotation SummarizationSetBy = User
+
+	/// First day of the month.
+	column 'Month Start'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 83a93c9b-9438-509d-8bd3-cf27e8f59e71
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation SummarizationSetBy = User
+
+	/// Year and month as yyyy-mm.
+	column 'Year Month'
+		dataType: string
+		lineageTag: ca8125f4-6667-5092-a1d4-46bb816e9a72
+		summarizeBy: none
+		sourceColumn: year_month
+		sortByColumn: 'Month Index'
+
+		annotation SummarizationSetBy = User
+
+	/// Sequential month counter used by the rolling 3-month measures.
+	column 'Month Index'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8767153d-0aab-5bbb-b6d7-9241c4215ff7
+		summarizeBy: none
+		sourceColumn: month_index
+
+		annotation SummarizationSetBy = User
+
+	/// ISO weekday, 1 = Monday.
+	column 'Weekday Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d8a91bad-1a60-51a0-b66c-69b348298e72
+		summarizeBy: none
+		sourceColumn: weekday_number
+
+		annotation SummarizationSetBy = User
+
+	/// True for the latest loaded month; used to reconcile measures.
+	column 'Is Latest Month'
+		dataType: boolean
+		formatString: "Yes";"Yes";"No"
+		lineageTag: 83b635b8-6e3c-51e4-b9c9-f703251bee55
+		summarizeBy: none
+		sourceColumn: is_latest_month
+
+		annotation SummarizationSetBy = User
+
+	hierarchy Calendar
+		lineageTag: a33e25dd-8f7c-58a0-afab-029ab11fbde6
+
+		level Year
+			lineageTag: 0668d86b-722e-5fcf-89d8-662b62585298
+			column: Year
+
+		level Quarter
+			lineageTag: e1ac7942-8c9e-5c81-84a9-72786a65562b
+			column: Quarter
+
+		level 'Month Name'
+			lineageTag: 405b4438-acd2-589f-83bb-03dbb313c678
+			column: 'Month Name'
+
+		level Date
+			lineageTag: 7a4d8fd4-22cb-58ce-b4d4-4dd3b4ed6645
+			column: Date
+
+	partition Date = m
+		mode: import
+		source =
+			let
+				Source = Parquet.Document(File.Contents(ExportFolder & "\dim_date.parquet")),
+				Typed = Table.TransformColumnTypes(Source, {{"date_key", Int64.Type}, {"date_day", type date}, {"year_number", Int64.Type}, {"quarter_number", Int64.Type}, {"quarter_label", type text}, {"month_number", Int64.Type}, {"month_name", type text}, {"month_start", type date}, {"year_month", type text}, {"month_index", Int64.Type}, {"weekday_number", Int64.Type}, {"is_latest_month", type logical}})
+			in
+				Typed
+
+	annotation PBI_ResultType = Table

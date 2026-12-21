@@ -1,0 +1,5 @@
+/// Folder that holds the Parquet files written by scripts/export_marts.py (data/exports). Change it once per machine.
+expression ExportFolder = "C:\Thornvale\data\exports" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 78f774f9-8056-57e6-8eae-3df6a0921f6e
+
+	annotation PBI_ResultType = Text

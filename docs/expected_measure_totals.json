@@ -1,0 +1,212 @@
+{
+  "as_of_month": "2026-11",
+  "scopes": {
+    "month": "Date[Is Latest Month] = TRUE() (November 2026 in the synthetic build)",
+    "all": "No date filter: the backlog is a snapshot at the end of the reporting period"
+  },
+  "tolerance": {
+    "money": 0.005,
+    "count": 0.0,
+    "ratio": 5e-07,
+    "points": 5e-05
+  },
+  "measures": {
+    "Gross Sales": {
+      "value": 6482361.8,
+      "kind": "money",
+      "scope": "month"
+    },
+    "Discounts": {
+      "value": 477297.08,
+      "kind": "money",
+      "scope": "month"
+    },
+    "Invoiced Sales": {
+      "value": 6005064.72,
+      "kind": "money",
+      "scope": "month"
+    },
+    "Returns": {
+      "value": 158640.92,
+      "kind": "money",
+      "scope": "month"
+    },
+    "Net Sales": {
+      "value": 5846423.8,
+      "kind": "money",
+      "scope": "month"
+    },
+    "Units Shipped": {
+      "value": 371993.0,
+      "kind": "count",
+      "scope": "month"
+    },
+    "Invoices": {
+      "value": 1222.0,
+      "kind": "count",
+      "scope": "month"
+    },
+    "Active Customers": {
+      "value": 300.0,
+      "kind": "count",
+      "scope": "month"
+    },
+    "Average Invoice Value": {
+      "value": 4784.307529,
+      "kind": "money",
+      "scope": "month"
+    },
+    "Net Sales Share": {
+      "value": 1.0,
+      "kind": "ratio",
+      "scope": "month"
+    },
+    "Cost of Goods": {
+      "value": 4511930.38,
+      "kind": "money",
+      "scope": "month"
+    },
+    "Replacement Cost": {
+      "value": 74188.06,
+      "kind": "money",
+      "scope": "month"
+    },
+    "Gross Margin": {
+      "value": 1334493.42,
+      "kind": "money",
+      "scope": "month"
+    },
+    "Gross Margin %": {
+      "value": 0.228258,
+      "kind": "ratio",
+      "scope": "month"
+    },
+    "Gross Margin % Last 3M": {
+      "value": 0.222065,
+      "kind": "ratio",
+      "scope": "month"
+    },
+    "Gross Margin % Prior 3M": {
+      "value": 0.253279,
+      "kind": "ratio",
+      "scope": "month"
+    },
+    "Gross Margin Change vs Prior 3M (pp)": {
+      "value": -3.12142,
+      "kind": "points",
+      "scope": "month"
+    },
+    "Return Rate": {
+      "value": 0.026418,
+      "kind": "ratio",
+      "scope": "month"
+    },
+    "Return Rate Cold-Chain": {
+      "value": 0.101601,
+      "kind": "ratio",
+      "scope": "month"
+    },
+    "Units Returned": {
+      "value": 3462.0,
+      "kind": "count",
+      "scope": "month"
+    },
+    "Lines With Returns": {
+      "value": 107.0,
+      "kind": "count",
+      "scope": "month"
+    },
+    "New Customers": {
+      "value": 0.0,
+      "kind": "count",
+      "scope": "month"
+    },
+    "Reactivated Customers": {
+      "value": 0.0,
+      "kind": "count",
+      "scope": "month"
+    },
+    "Backlog Value": {
+      "value": 1409290.45,
+      "kind": "money",
+      "scope": "all"
+    },
+    "Backlog Units": {
+      "value": 90779.0,
+      "kind": "count",
+      "scope": "all"
+    },
+    "Open Order Lines": {
+      "value": 756.0,
+      "kind": "count",
+      "scope": "all"
+    },
+    "Past Due Backlog Value": {
+      "value": 322571.05,
+      "kind": "money",
+      "scope": "all"
+    },
+    "Past Due Share": {
+      "value": 0.228889,
+      "kind": "ratio",
+      "scope": "all"
+    },
+    "Oldest Open Order Age": {
+      "value": 30.0,
+      "kind": "count",
+      "scope": "all"
+    },
+    "Backlog Due by Promised Date": {
+      "value": 332441.0,
+      "kind": "money",
+      "scope": "month"
+    }
+  },
+  "dax_queries": {
+    "month": "EVALUATE\nCALCULATETABLE(\n  ROW(\n    \"Gross Sales\", [Gross Sales],\n    \"Discounts\", [Discounts],\n    \"Invoiced Sales\", [Invoiced Sales],\n    \"Returns\", [Returns],\n    \"Net Sales\", [Net Sales],\n    \"Units Shipped\", [Units Shipped],\n    \"Invoices\", [Invoices],\n    \"Active Customers\", [Active Customers],\n    \"Average Invoice Value\", [Average Invoice Value],\n    \"Net Sales Share\", [Net Sales Share],\n    \"Cost of Goods\", [Cost of Goods],\n    \"Replacement Cost\", [Replacement Cost],\n    \"Gross Margin\", [Gross Margin],\n    \"Gross Margin %\", [Gross Margin %],\n    \"Gross Margin % Last 3M\", [Gross Margin % Last 3M],\n    \"Gross Margin % Prior 3M\", [Gross Margin % Prior 3M],\n    \"Gross Margin Change vs Prior 3M (pp)\", [Gross Margin Change vs Prior 3M (pp)],\n    \"Return Rate\", [Return Rate],\n    \"Return Rate Cold-Chain\", [Return Rate Cold-Chain],\n    \"Units Returned\", [Units Returned],\n    \"Lines With Returns\", [Lines With Returns],\n    \"New Customers\", [New Customers],\n    \"Reactivated Customers\", [Reactivated Customers],\n    \"Backlog Due by Promised Date\", [Backlog Due by Promised Date]\n  ),\n  'Date'[Is Latest Month] = TRUE()\n)",
+    "all": "EVALUATE\nROW(\n    \"Backlog Value\", [Backlog Value],\n    \"Backlog Units\", [Backlog Units],\n    \"Open Order Lines\", [Open Order Lines],\n    \"Past Due Backlog Value\", [Past Due Backlog Value],\n    \"Past Due Share\", [Past Due Share],\n    \"Oldest Open Order Age\", [Oldest Open Order Age]\n)"
+  },
+  "rls": {
+    "executive_net_sales": 5846423.8,
+    "regional_manager": {
+      "daniel.reyes@thornvale.example": {
+        "regions": [
+          "SE"
+        ],
+        "net_sales": 1264542.59
+      },
+      "grace.whitfield@thornvale.example": {
+        "regions": [
+          "WE"
+        ],
+        "net_sales": 824895.28
+      },
+      "maya.okafor@thornvale.example": {
+        "regions": [
+          "NE"
+        ],
+        "net_sales": 1188939.81
+      },
+      "owen.fairbanks@thornvale.example": {
+        "regions": [
+          "MW",
+          "SW"
+        ],
+        "net_sales": 2568046.12
+      },
+      "priya.nair@thornvale.example": {
+        "regions": [
+          "MW"
+        ],
+        "net_sales": 975979.17
+      },
+      "tomas.lindqvist@thornvale.example": {
+        "regions": [
+          "SW"
+        ],
+        "net_sales": 1592066.95
+      }
+    }
+  },
+  "rls_dax_query": "EVALUATE\nCALCULATETABLE(\n  ROW(\"Net Sales\", [Net Sales]),\n  'Date'[Is Latest Month] = TRUE()\n)"
+}

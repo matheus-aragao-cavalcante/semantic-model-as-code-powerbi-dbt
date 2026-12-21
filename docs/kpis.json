@@ -1,0 +1,531 @@
+{
+  "meta": {
+    "company": "Thornvale Supply",
+    "seed": 42,
+    "period": [
+      "2024-12-01",
+      "2026-11-30"
+    ],
+    "latest_month": "2026-11",
+    "generated_at": "2026-12-21T20:33:41Z"
+  },
+  "headline": {
+    "net_sales_total": 119721697.4,
+    "net_sales_ltm": 65646197.79,
+    "net_sales_ltm_prior": 54075499.61,
+    "net_sales_growth": 0.21397302407651297,
+    "margin_pct_ltm": 0.24502980951701514,
+    "margin_pct_total": 0.2482260021816229,
+    "return_rate_ltm": 0.013863921365992975,
+    "invoices_total": 23993,
+    "invoice_lines_total": 57697,
+    "customers": 300,
+    "units_ltm": 4218888,
+    "latest_month_net_sales": 5846423.8,
+    "latest_month_margin_pct": 0.22825807119901229,
+    "new_customers_ltm": 25,
+    "reactivated_customers_ltm": 33,
+    "seed_rows": 83937
+  },
+  "story": {
+    "supplier_from": "Northfrost Insulation Co.",
+    "supplier_to": "Glacierline Materials",
+    "supplier_change_date": "2026-09-01",
+    "family": "Cold-Chain Packaging",
+    "region": "Southwest",
+    "last_window": {
+      "label": "Sep-Nov 2026",
+      "months": [
+        "2026-09",
+        "2026-11"
+      ]
+    },
+    "prior_window": {
+      "label": "Jun-Aug 2026",
+      "months": [
+        "2026-06",
+        "2026-08"
+      ]
+    },
+    "margin_pct_last": 0.22206478169049937,
+    "margin_pct_prior": 0.25327898470228294,
+    "margin_change_pp": -3.121420301178357,
+    "net_sales_last": 17631609.66,
+    "net_sales_prior": 17340332.5,
+    "margin_amount_last": 3915359.55,
+    "margin_amount_prior": 4391941.81,
+    "segment_return_rate_last": 0.32723229512603835,
+    "segment_return_rate_prior": 0.009638296462118405,
+    "segment_returns_last": 405823.61,
+    "segment_replacement_cost_last": 240091.52,
+    "segment_net_share_last": 0.04732104476500757,
+    "segment_margin_pct_last": -0.319950043758215,
+    "segment_margin_pct_prior": 0.29336661428192845,
+    "rest_margin_pct_last": 0.24898750070031497,
+    "rest_margin_pct_prior": 0.2501722160918402,
+    "rest_margin_change_pp": -0.11847153915252318,
+    "segment_effect_pp": -3.002948762025834,
+    "cold_chain_other_regions_return_rate_last": 0.013691783164913965,
+    "cold_chain_other_regions_return_rate_prior": 0.01086076839524343,
+    "return_rate_last": 0.029301199135587014,
+    "return_rate_prior": 0.00850606463711605,
+    "return_reasons": [
+      {
+        "reason": "temperature_excursion",
+        "units": 4901
+      },
+      {
+        "reason": "quality_defect",
+        "units": 1409
+      },
+      {
+        "reason": "damaged_in_transit",
+        "units": 611
+      }
+    ],
+    "scenario": {
+      "recovered_margin_usd": 626890.3527850558,
+      "margin_pct": 0.25199050821635666,
+      "margin_gain_pp": 2.9925726525857286,
+      "assumption": "segment returns fall back to the prior-window rate; replacement cost follows proportionally"
+    }
+  },
+  "series": [
+    {
+      "month": "2024-12",
+      "label": "Dec 24",
+      "net_sales": 4019616.29,
+      "margin_pct": 0.24989428530751626,
+      "return_rate": 0.00792602830669075,
+      "segment_return_rate": 0.002661410066009129
+    },
+    {
+      "month": "2025-01",
+      "label": "Jan 25",
+      "net_sales": 4337727.44,
+      "margin_pct": 0.2512840548598415,
+      "return_rate": 0.0064677288824639585,
+      "segment_return_rate": 0.012677096186885098
+    },
+    {
+      "month": "2025-02",
+      "label": "Feb 25",
+      "net_sales": 4402787.92,
+      "margin_pct": 0.2528799797379293,
+      "return_rate": 0.007326792958953322,
+      "segment_return_rate": 0.01285606650021448
+    },
+    {
+      "month": "2025-03",
+      "label": "Mar 25",
+      "net_sales": 4543010.08,
+      "margin_pct": 0.24623214131191187,
+      "return_rate": 0.010326308198617525,
+      "segment_return_rate": 0.013392057947331455
+    },
+    {
+      "month": "2025-04",
+      "label": "Apr 25",
+      "net_sales": 4558023.77,
+      "margin_pct": 0.25334177008910164,
+      "return_rate": 0.008985008608696655,
+      "segment_return_rate": 0.012833804342676924
+    },
+    {
+      "month": "2025-05",
+      "label": "May 25",
+      "net_sales": 4496116.2,
+      "margin_pct": 0.250555305932707,
+      "return_rate": 0.00918254032856152,
+      "segment_return_rate": 0.0
+    },
+    {
+      "month": "2025-06",
+      "label": "Jun 25",
+      "net_sales": 4282312.56,
+      "margin_pct": 0.2568144792308201,
+      "return_rate": 0.005830180752302391,
+      "segment_return_rate": 0.0
+    },
+    {
+      "month": "2025-07",
+      "label": "Jul 25",
+      "net_sales": 4721189.53,
+      "margin_pct": 0.2506530742899449,
+      "return_rate": 0.009680181638800986,
+      "segment_return_rate": 0.012357714247614632
+    },
+    {
+      "month": "2025-08",
+      "label": "Aug 25",
+      "net_sales": 4600805.4,
+      "margin_pct": 0.25213561955913194,
+      "return_rate": 0.008136592555699177,
+      "segment_return_rate": 0.02977240108131512
+    },
+    {
+      "month": "2025-09",
+      "label": "Sep 25",
+      "net_sales": 4682113.8,
+      "margin_pct": 0.2566878148070643,
+      "return_rate": 0.00766913235889715,
+      "segment_return_rate": 0.008627127813978648
+    },
+    {
+      "month": "2025-10",
+      "label": "Oct 25",
+      "net_sales": 4546505.37,
+      "margin_pct": 0.25603534918952486,
+      "return_rate": 0.006167338082373804,
+      "segment_return_rate": 0.0
+    },
+    {
+      "month": "2025-11",
+      "label": "Nov 25",
+      "net_sales": 4885291.25,
+      "margin_pct": 0.24889639691389942,
+      "return_rate": 0.010170219844783154,
+      "segment_return_rate": 0.010964164493283633
+    },
+    {
+      "month": "2025-12",
+      "label": "Dec 25",
+      "net_sales": 4907632.38,
+      "margin_pct": 0.2540517592721564,
+      "return_rate": 0.005649819278513054,
+      "segment_return_rate": 0.0036452308821923354
+    },
+    {
+      "month": "2026-01",
+      "label": "Jan 26",
+      "net_sales": 5027424.77,
+      "margin_pct": 0.24857926615976,
+      "return_rate": 0.011339115946444116,
+      "segment_return_rate": 0.0
+    },
+    {
+      "month": "2026-02",
+      "label": "Feb 26",
+      "net_sales": 4705326.63,
+      "margin_pct": 0.2568605189476506,
+      "return_rate": 0.006245288401104816,
+      "segment_return_rate": 0.0
+    },
+    {
+      "month": "2026-03",
+      "label": "Mar 26",
+      "net_sales": 5081112.76,
+      "margin_pct": 0.2530747674255511,
+      "return_rate": 0.00552903798399809,
+      "segment_return_rate": 0.014639117646035819
+    },
+    {
+      "month": "2026-04",
+      "label": "Apr 26",
+      "net_sales": 5198887.25,
+      "margin_pct": 0.25524650106616564,
+      "return_rate": 0.008579401021256303,
+      "segment_return_rate": 0.006747115022214594
+    },
+    {
+      "month": "2026-05",
+      "label": "May 26",
+      "net_sales": 5753871.84,
+      "margin_pct": 0.25373452356908943,
+      "return_rate": 0.009224081300646864,
+      "segment_return_rate": 0.027385862622154828
+    },
+    {
+      "month": "2026-06",
+      "label": "Jun 26",
+      "net_sales": 5744093.38,
+      "margin_pct": 0.2545140169709428,
+      "return_rate": 0.007549128301237227,
+      "segment_return_rate": 0.006594029885254809
+    },
+    {
+      "month": "2026-07",
+      "label": "Jul 26",
+      "net_sales": 5757794.57,
+      "margin_pct": 0.25016041515354026,
+      "return_rate": 0.009255545555700007,
+      "segment_return_rate": 0.014613266592459345
+    },
+    {
+      "month": "2026-08",
+      "label": "Aug 26",
+      "net_sales": 5838444.55,
+      "margin_pct": 0.2551394018120802,
+      "return_rate": 0.008706901077284616,
+      "segment_return_rate": 0.006493546148657998
+    },
+    {
+      "month": "2026-09",
+      "label": "Sep 26",
+      "net_sales": 5869122.96,
+      "margin_pct": 0.21135014012383205,
+      "return_rate": 0.0366818957683417,
+      "segment_return_rate": 0.34891650401893604
+    },
+    {
+      "month": "2026-10",
+      "label": "Oct 26",
+      "net_sales": 5916062.9,
+      "margin_pct": 0.22657402273393676,
+      "return_rate": 0.02474262162376586,
+      "segment_return_rate": 0.28003094014703245
+    },
+    {
+      "month": "2026-11",
+      "label": "Nov 26",
+      "net_sales": 5846423.8,
+      "margin_pct": 0.22825807119901229,
+      "return_rate": 0.02641785349484127,
+      "segment_return_rate": 0.35717157821667944
+    }
+  ],
+  "by_family": [
+    {
+      "name": "Cold-Chain Packaging",
+      "net_sales": 3540399.69,
+      "margin_pct": 0.14715288261704712,
+      "prior_margin_pct": 0.29327888653438405,
+      "margin_change_pp": -14.612600391733693,
+      "return_rate": 0.11129824259513306,
+      "prior_return_rate": 0.010500829769034903,
+      "net_share": 0.20079843861516158
+    },
+    {
+      "name": "Corrugated Boxes",
+      "net_sales": 6047666.0,
+      "margin_pct": 0.22662958569471264,
+      "prior_margin_pct": 0.22314923845947396,
+      "margin_change_pp": 0.34803472352386844,
+      "return_rate": 0.003051358838894766,
+      "prior_return_rate": 0.006662853219748436,
+      "net_share": 0.3430013547611625
+    },
+    {
+      "name": "Stretch & Shrink Film",
+      "net_sales": 1518235.98,
+      "margin_pct": 0.23873006223973167,
+      "prior_margin_pct": 0.24233734030682294,
+      "margin_change_pp": -0.36072780670912685,
+      "return_rate": 0.004667188643483737,
+      "prior_return_rate": 0.005006176420538884,
+      "net_share": 0.0861087563346159
+    },
+    {
+      "name": "Janitorial Supplies",
+      "net_sales": 1418356.53,
+      "margin_pct": 0.30408475646105704,
+      "prior_margin_pct": 0.3057542132093255,
+      "margin_change_pp": -0.16694567482684608,
+      "return_rate": 0.0054294669160845155,
+      "prior_return_rate": 0.0077544289474237365,
+      "net_share": 0.08044396157531541
+    },
+    {
+      "name": "Pallets & Crating",
+      "net_sales": 3158422.66,
+      "margin_pct": 0.1901608855605158,
+      "prior_margin_pct": 0.1895246265693513,
+      "margin_change_pp": 0.06362589911645122,
+      "return_rate": 0.015366519296299123,
+      "prior_return_rate": 0.01591009534946578,
+      "net_share": 0.1791341074868147
+    },
+    {
+      "name": "Labels & Tape",
+      "net_sales": 1948528.8,
+      "margin_pct": 0.323034419609297,
+      "prior_margin_pct": 0.3231086352516812,
+      "margin_change_pp": -0.007421564238418998,
+      "return_rate": 0.003156420044593575,
+      "prior_return_rate": 0.0012432460631282797,
+      "net_share": 0.11051338122692991
+    }
+  ],
+  "by_region": [
+    {
+      "name": "Southwest",
+      "net_sales": 4886496.24,
+      "margin_pct": 0.14614488069267398,
+      "prior_margin_pct": 0.2556570672334215,
+      "margin_change_pp": -10.951218654074754,
+      "return_rate": 0.08040087582036835,
+      "prior_return_rate": 0.008523399151956738,
+      "net_share": 0.27714408010550295
+    },
+    {
+      "name": "Southeast",
+      "net_sales": 3657520.48,
+      "margin_pct": 0.2403198409431736,
+      "prior_margin_pct": 0.2455238849934836,
+      "margin_change_pp": -0.5204044050309997,
+      "return_rate": 0.01399029010033274,
+      "prior_return_rate": 0.007527880341409344,
+      "net_share": 0.20744109871588434
+    },
+    {
+      "name": "Northeast",
+      "net_sales": 3505749.37,
+      "margin_pct": 0.25492751924818857,
+      "prior_margin_pct": 0.25730221878980675,
+      "margin_change_pp": -0.2374699541618175,
+      "return_rate": 0.005622807996381886,
+      "prior_return_rate": 0.00914952506601407,
+      "net_share": 0.1988332000085805
+    },
+    {
+      "name": "West",
+      "net_sales": 2810221.41,
+      "margin_pct": 0.25151209349017095,
+      "prior_margin_pct": 0.254614075546252,
+      "margin_change_pp": -0.3101982056081032,
+      "return_rate": 0.00769116118105533,
+      "prior_return_rate": 0.008105343967957585,
+      "net_share": 0.15938541427532943
+    },
+    {
+      "name": "Midwest",
+      "net_sales": 2771622.16,
+      "margin_pct": 0.260400479695977,
+      "prior_margin_pct": 0.25277740040054536,
+      "margin_change_pp": 0.7623079295431656,
+      "return_rate": 0.004129595349499174,
+      "prior_return_rate": 0.009506967771433969,
+      "net_share": 0.1571962068947028
+    }
+  ],
+  "return_heatmap": {
+    "families": [
+      "Cold-Chain Packaging",
+      "Corrugated Boxes",
+      "Stretch & Shrink Film",
+      "Janitorial Supplies",
+      "Pallets & Crating",
+      "Labels & Tape"
+    ],
+    "regions": [
+      "Southwest",
+      "Southeast",
+      "Northeast",
+      "West",
+      "Midwest"
+    ],
+    "return_rate": [
+      [
+        0.32723229512603835,
+        0.02348962012783617,
+        0.01014321449264629,
+        0.011430817133990844,
+        0.007414883804687738
+      ],
+      [
+        0.005588074753452444,
+        0.0033366791937003305,
+        0.0019644665764916177,
+        0.0,
+        0.001979337328902695
+      ],
+      [
+        0.0064320974354263325,
+        0.005384975142321389,
+        0.002713022730161537,
+        0.006299868472278442,
+        0.0019426681892927367
+      ],
+      [
+        0.00595976886424791,
+        0.013939673614827156,
+        0.0,
+        0.0069593819899546215,
+        0.0
+      ],
+      [
+        0.005764875800967325,
+        0.035789906467063044,
+        0.014296180835863679,
+        0.014434837596857451,
+        0.006290339841819693
+      ],
+      [
+        0.0017310990661319047,
+        0.0,
+        0.0,
+        0.011585230708177829,
+        0.006501988584142907
+      ]
+    ]
+  },
+  "backlog": {
+    "value": 1409290.45,
+    "units": 90779,
+    "lines": 756,
+    "past_due_value": 322571.05,
+    "past_due_lines": 181,
+    "oldest_days": 30,
+    "max_days_past_due": 20,
+    "by_status": [
+      {
+        "status": "open",
+        "value": 1063008.2,
+        "lines": 501
+      },
+      {
+        "status": "partial",
+        "value": 179399.4,
+        "lines": 180
+      },
+      {
+        "status": "on_hold",
+        "value": 166882.85,
+        "lines": 75
+      }
+    ],
+    "past_due_share": 0.22888897742832218
+  },
+  "quality_gates": {
+    "models": 21,
+    "staging_models": 9,
+    "intermediate_models": 3,
+    "mart_models": 8,
+    "semantic_spine_models": 1,
+    "seeds": 9,
+    "snapshots": 1,
+    "data_tests": 257,
+    "singular_tests": 8,
+    "unit_tests": 5,
+    "enforced_contracts": 8,
+    "semantic_models": 2,
+    "metrics": 13
+  },
+  "semantic_model": {
+    "tmdl_files": 16,
+    "tables": 9,
+    "calculation_group_tables": 1,
+    "columns": 85,
+    "measures": 30,
+    "calculation_items": 6,
+    "relationships": 12,
+    "inactive_relationships": 1,
+    "roles": 2,
+    "functions": 1,
+    "expressions": 1,
+    "measures_by_table": {
+      "Customer Monthly": 2,
+      "Open Orders": 7,
+      "Sales": 21
+    },
+    "hierarchies": 1,
+    "lint_rules": 27,
+    "lint_violations": 0,
+    "reconciled_measures": 30,
+    "pbip_files": [
+      "Thornvale.pbip",
+      "definition.pbism",
+      "definition.pbir"
+    ]
+  }
+}
